@@ -17,7 +17,7 @@ DEFAULT_XML = os.path.join(ROOT, "packaging", "indexed.xml")
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", default=os.path.join(ROOT, "dist", "WorldWeather-1.2.0.999-MP139.mpe1"))
+    parser.add_argument("--output", default=os.path.join(ROOT, "dist", "WorldWeather-1.3.0.999-MP139.mpe1"))
     args = parser.parse_args()
 
     root = ET.parse(DEFAULT_XML).getroot()

@@ -125,8 +125,8 @@ namespace WorldWeather
       }
       try
       {
-        Log.Info("WorldWeather: fetching weather for {0} ({1}, {2}) from Open-Meteo", loc.Name, loc.Latitude, loc.Longitude);
-        WeatherSnapshot snap = OpenMeteo.Fetch(loc);
+        Log.Info("WorldWeather: fetching weather for {0} ({1}, {2}) from {3}", loc.Name, loc.Latitude, loc.Longitude, _cfg.Provider);
+        WeatherSnapshot snap = WeatherProvider.Fetch(_cfg, loc);
         WeatherTags.Publish(snap, loc, _cfg);
         WeatherExtras.Publish(snap, loc, _cfg);
         Log.Info("WorldWeather: extras: week={0} zodiac={1} moon={2} sunrise={3} sunset={4} dewpoint={5} uv={6} visibility={7} dayChart={8} hourChart={9} historyYears={10} historyChart={11} feed0={12} feed0text={13} img0={14} geoClock={15} calendarSpring={16}",
@@ -142,7 +142,7 @@ namespace WorldWeather
                  !string.IsNullOrEmpty(Get("HistoryYearHumidityChart")), !string.IsNullOrEmpty(Get("HistoryYearPressureChart")),
                  !string.IsNullOrEmpty(Get("ProviderImage")));
         WeatherNow now = snap.Now;
-        Log.Info("WorldWeather: published {0}: {1}, {2}, wind {3}, pressure {4}, humidity {5}, icon {6}; hours={7} days={8}",
+        Log.Info("WorldWeather: published {0} ({9}): {1}, {2}, wind {3}, pressure {4}, humidity {5}, icon {6}; hours={7} days={8}",
                  loc.Name,
                  now != null ? WeatherTags.Temp(loc, now.Temperature) : "",
                  now != null ? Wmo.Condition(now.WeatherCode) : "",
@@ -150,7 +150,7 @@ namespace WorldWeather
                  now != null ? WeatherTags.Pressure(loc, now.Pressure) : "",
                  now != null && now.Humidity >= 0 ? now.Humidity + "%" : "",
                  now != null ? Wmo.Icon(now.WeatherCode, now.IsDay).ToString(CultureInfo.InvariantCulture) : "",
-                 snap.Hours.Count, snap.Days.Count);
+                 snap.Hours.Count, snap.Days.Count, _cfg.Provider);
         if (snap.Days.Count > 0)
         {
           DayItem d = snap.Days[0];

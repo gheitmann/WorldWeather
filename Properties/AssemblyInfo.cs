@@ -12,6 +12,6 @@ using MediaPortal.Common.Utils;
 [assembly: AssemblyCulture("")]
 [assembly: ComVisible(false)]
 [assembly: Guid("2f7d1c4a-9b3e-4d6a-8c5f-0a1b2c3d4e5f")]
-[assembly: AssemblyVersion("1.2.0.999")]
-[assembly: AssemblyFileVersion("1.2.0.999")]
+[assembly: AssemblyVersion("1.3.0.999")]
+[assembly: AssemblyFileVersion("1.3.0.999")]
 [assembly: CompatibleVersion("1.39.0.0", "1.3.0.0")]

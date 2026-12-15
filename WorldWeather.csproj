@@ -48,6 +48,7 @@
     <Compile Include="src\OpenMeteo.cs" />
     <Compile Include="src\WeatherTags.cs" />
     <Compile Include="src\Lang.cs" />
+    <Compile Include="src\OpenWeather.cs" />
     <Compile Include="src\Astronomy.cs" />
     <Compile Include="src\Charts.cs" />
     <Compile Include="src\WeatherExtras.cs" />

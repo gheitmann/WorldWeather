@@ -20,6 +20,8 @@ namespace WorldWeather
     private readonly ComboBox _pressure;
     private readonly ComboBox _chartTheme;
     private readonly ComboBox _language;
+    private readonly ComboBox _provider;
+    private readonly TextBox _apiKey;
     private readonly Label _status;
     private readonly TextBox _feeds;
     private readonly TextBox _images;
@@ -34,13 +36,13 @@ namespace WorldWeather
       _cfg = WeatherConfig.Load();
       Text = "World Weather (Open-Meteo)";
       Width = 620;
-      Height = 560;
+      Height = 610;
       StartPosition = FormStartPosition.CenterParent;
       FormBorderStyle = FormBorderStyle.FixedDialog;
       MaximizeBox = false;
 
       var tabs = new TabControl();
-      tabs.Left = 8; tabs.Top = 8; tabs.Width = 590; tabs.Height = 470;
+      tabs.Left = 8; tabs.Top = 8; tabs.Width = 590; tabs.Height = 520;
       Controls.Add(tabs);
 
       var tabWeather = new TabPage("Weather");
@@ -72,6 +74,8 @@ namespace WorldWeather
       AddComboRow(tabWeather, "Pressure unit:", ref y, new[] { "Hpa", "Mmhg" }, out _pressure);
       AddComboRow(tabWeather, "Chart theme:", ref y, new[] { "dark", "light" }, out _chartTheme);
       AddComboRow(tabWeather, "Language (auto/en/de):", ref y, new[] { "auto", "en", "de" }, out _language);
+      AddComboRow(tabWeather, "Weather provider:", ref y, new[] { "Open-Meteo", "OpenWeatherMap" }, out _provider);
+      _apiKey = AddRow(tabWeather, "OpenWeatherMap API key:", ref y);
 
       var lblRef = new Label();
       lblRef.Text = "Refresh interval (minutes):"; lblRef.Left = 12; lblRef.Top = y + 4; lblRef.Width = 160; tabWeather.Controls.Add(lblRef);
@@ -180,6 +184,9 @@ namespace WorldWeather
       if (_chartTheme.SelectedIndex < 0) _chartTheme.SelectedIndex = 0;
       _language.SelectedItem = _cfg.Language;
       if (_language.SelectedIndex < 0) _language.SelectedIndex = 0;
+      _provider.SelectedItem = string.IsNullOrEmpty(_cfg.Provider) ? "Open-Meteo" : _cfg.Provider;
+      if (_provider.SelectedIndex < 0) _provider.SelectedIndex = 0;
+      _apiKey.Text = _cfg.OpenWeatherApiKey ?? "";
     }
 
     private void LoadExtras()
@@ -233,6 +240,8 @@ namespace WorldWeather
       _cfg.RefreshMinutes = (int)_refresh.Value;
       _cfg.ChartTheme = _chartTheme.SelectedItem.ToString();
       _cfg.Language = _language.SelectedItem.ToString();
+      _cfg.Provider = _provider.SelectedItem.ToString();
+      _cfg.OpenWeatherApiKey = _apiKey.Text.Trim();
 
       _cfg.Images.Clear();
       foreach (string line in SplitLines(_images.Text))

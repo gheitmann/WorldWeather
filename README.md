@@ -6,20 +6,21 @@ of the original — window ID **7977**, the `WorldWeather*.xml` skin files of th
 MediaPortal skins, and the `#WorldWeather.*` skin properties — and uses
 **Open-Meteo** (free, no API key, no expiring subscription) as weather source.
 
-Status: **1.2.0.999 — feature set complete, known limits removed.** Not a single line of the original
+Status: **1.3.0.999 — optional second provider (OpenWeatherMap) added.** Not a single line of the original
 obfuscated binaries was used.
 
 ## Version and package
 
 | Item | Value |
 |---|---|
-| Version | **1.2.0.999** |
-| Package | `dist/WorldWeather-1.2.0.999-MP139.mpe1` — 1 file, 37.534 B, SHA-256 `03d86c745b86d370732089fa3c5990826a11a358cc82ef88254f57a03659567c` |
-| Plugin | `%Plugins%\Windows\WorldWeather.dll` — AnyCPU, 86.528 B, .NET Framework 4.7.2 |
+| Version | **1.3.0.999** |
+| Package | `dist/WorldWeather-1.3.0.999-MP139.mpe1` — 1 file, 40.128 B, SHA-256 `4721d42e49121146de29f2b056dfa5a3822bd36f21a31b2ec460177d383d125b` |
+| Plugin | `%Plugins%\Windows\WorldWeather.dll` — AnyCPU, 92.672 B, .NET Framework 4.7.2 |
 | Dependency | none (uses the `Newtonsoft.Json.dll` shipped with MediaPortal 1.39) |
 
 ## Features
 
+- **Weather providers:** `Provider` = `Open-Meteo` (default, no key) or `OpenWeatherMap` (API 2.5, own API key `OpenWeatherApiKey`). OpenWeatherMap maps current weather + 3-hour/5-day forecast (condition IDs → WMO scheme, day/night from icon, sunrise/sunset, visibility, 16 hourly slots, daily min/max/precipitation); requires an internet connection and a valid key from openweathermap.org.
 - **Weather (Open-Meteo):** current conditions, 7-day daily forecast, 16-hour
   hourly forecast; WMO codes → English condition texts → icon numbers 0–47
   (AccuWeather style, day/night variants 32/34/30/28 → 31/33/29/27); icons
@@ -77,6 +78,7 @@ Edited in *MediaPortal Configuration > Plugins > World Weather* (tabs
 | Enable weather updates, Refresh interval | master switch, minutes (1–1440, default 30) |
 | Location name / Latitude / Longitude / Time zone | WGS84 decimal degrees, IANA zone or `auto` |
 | Wind unit / Pressure unit | Kmh, Ms, Mph, Kts / Hpa, Mmhg |
+| Weather provider / API key | Open-Meteo, OpenWeatherMap / OpenWeatherMap key |
 | Chart theme / Language | dark, light / auto, en, de |
 | Weather images | one per line: `URL \| Description` (max 11) |
 | Feeds | one URL per line (max 3) |
@@ -106,3 +108,16 @@ generated on refresh and need a writable Thumbs folder.
 
 Origin: see `NOTICE.md`; the evaluated skin tag inventory is in
 `docs/WORLDWEATHER-TAGS.md` and `docs/skin-tags.txt`.
+
+## 1.3.0.999 — OpenWeatherMap provider
+
+| Check | Result |
+|---|---|
+| Build | 0 errors; `WorldWeather.dll` 92,672 B (AnyCPU, net472) |
+| Parser (offline) | sample payloads: current temp 7.1 °C, feels 4.5, humidity 95 %, dew 6.4, pressure 1021 hPa, wind 8.2 m/s 190°, code 61 (light rain), day; 16 hourly slots; 2 days with min/max/precipitation; sunrise/sunset local; OWM IDs 200/232→95/96, 301→51, 500/502→61/63, 511→66, 522→81, 600→71, 611→66, 622→86, 741→48, 800→0, 801→1, 802→2, 804→3 |
+| x64 client, Provider=Open-Meteo | `WorldWeather.dll file version: 1.3.0.999`; `published Berlin (Open-Meteo): 8°C, Slight rain, wind 9 km/h, pressure 1022 hPa, humidity 97%, icon 11; hours=16 days=7` |
+| x86 client, Provider=OpenWeatherMap, empty key | `fetching weather for Berlin ... from OpenWeatherMap`; `refresh failed: OpenWeatherMap API key missing ...` (logged, no crash) |
+| x86 client, Provider=OpenWeatherMap, dummy key | `refresh failed: HttpRequestException ... 401 (Unauthorized)` (logged, no crash) |
+| x86 client, Provider=Open-Meteo (de, light) | `published Berlin (Open-Meteo): 8°C, Leichter Regen, wind 9 km/h, pressure 1022 hPa, humidity 97%, icon 11; hours=16 days=7` |
+
+Not verified: a live OpenWeatherMap response (no valid API key available). History/astronomy/charts keep using Open-Meteo/own calculations; OpenWeatherMap daily days beyond today have no sunrise/sunset and no UV.

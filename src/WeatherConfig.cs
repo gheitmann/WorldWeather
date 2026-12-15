@@ -53,6 +53,8 @@ namespace WorldWeather
     public string StarrySkyDescription = "";
     public string ChartTheme = "dark";
     public string Language = "auto";
+    public string Provider = "Open-Meteo";
+    public string OpenWeatherApiKey = "";
 
     public static string FileName
     {
@@ -90,6 +92,8 @@ namespace WorldWeather
         cfg.StarrySkyDescription = ReadString(root, "StarrySkyDescription", "");
         cfg.ChartTheme = ReadString(root, "ChartTheme", "dark");
         cfg.Language = ReadString(root, "Language", "auto");
+        cfg.Provider = ReadString(root, "Provider", "Open-Meteo");
+        cfg.OpenWeatherApiKey = ReadString(root, "OpenWeatherApiKey", "");
 
         XmlNodeList nodes = root.SelectNodes("Locations/Location");
         if (nodes != null)
@@ -177,6 +181,8 @@ namespace WorldWeather
         root.SetAttribute("StarrySkyDescription", StarrySkyDescription ?? "");
         root.SetAttribute("ChartTheme", string.IsNullOrEmpty(ChartTheme) ? "dark" : ChartTheme);
         root.SetAttribute("Language", string.IsNullOrEmpty(Language) ? "auto" : Language);
+        root.SetAttribute("Provider", string.IsNullOrEmpty(Provider) ? "Open-Meteo" : Provider);
+        root.SetAttribute("OpenWeatherApiKey", OpenWeatherApiKey ?? "");
         XmlElement locs = doc.CreateElement("Locations");
         root.AppendChild(locs);
         foreach (WeatherLocation loc in Locations)

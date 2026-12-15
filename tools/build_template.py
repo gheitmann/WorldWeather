@@ -12,7 +12,7 @@ OTHER = os.path.join(ROOT, "_other")
 SECTIONS = os.path.join(ROOT, "packaging", "sections.xml")
 OUT = os.path.join(ROOT, "packaging", "template.xml")
 NS = uuid.UUID("6b1c9e4d-2a7f-4d3e-9f5a-8c0b1d2e3f4a")
-VERSION = (1, 2, 0, 999)
+VERSION = (1, 3, 0, 999)
 
 
 def relpath(path):
@@ -50,14 +50,14 @@ def main():
     ET.SubElement(root, "Version").text = "2.0"
 
     deps = ET.SubElement(ET.SubElement(root, "Dependencies"), "Items")
-    msg = "World Weather (SharpDX) 1.2.0.999 targets MediaPortal 1.39. Other MP1 releases are unverified."
+    msg = "World Weather (SharpDX) 1.3.0.999 targets MediaPortal 1.39. Other MP1 releases are unverified."
     dependency(deps, "MediaPortal", (1, 4, 0, 0), (1, 999, 999, 999), True, msg)
     dependency(deps, "Installer", (1, 4, 0, 0), (1, 999, 999, 999), True, msg)
 
     root.append(copy.deepcopy(ET.parse(SECTIONS).getroot()))
 
     general = ET.SubElement(root, "GeneralInfo")
-    ET.SubElement(general, "Name").text = "World Weather (SharpDX) 1.2.0.999 (MP 1.39)"
+    ET.SubElement(general, "Name").text = "World Weather (SharpDX) 1.3.0.999 (MP 1.39)"
     ET.SubElement(general, "Id").text = str(NS)
     ET.SubElement(general, "Author").text = "clean-room rebuild by gheitmann (successor of World Weather by Micropolis)"
     ET.SubElement(general, "HomePage").text = "https://github.com/gheitmann/WorldWeather"
@@ -73,19 +73,13 @@ def main():
         "geo clock - published as #WorldWeather.* skin properties (window ID 7977, compatible with the "
         "WorldWeather*.xml skin files of MediaPortal skins).")
     ET.SubElement(general, "VersionDescription").text = (
-        "1.2.0.999: removes the known limits of 1.1.0.999. History now also downloads the hourly data of the "
-        "five archive days (relative humidity, pressure, wind): HistoryYearNMaxPressure / MinPressure / "
-        "MinMaxPressure (hourly mean) and MinWindSpeed are filled, plus two new charts (chart-history-humidity.png, "
-        "chart-history-pressure.png). Chart theme selectable (ChartTheme dark|light, config dialogue), provider "
-        "icons generated (provider_openmeteo.png for all *ProviderImage properties), language selectable "
-        "(Language auto|en|de; German translations for all 67 Translation* labels, WMO condition texts and "
-        "weekday names; auto reads MediaPortal.xml general/language). Plus everything from 1.1.0.999 (Open-Meteo "
-        "current/daily/hourly, images from URLs, RSS/Atom feeds with redirect handling, sun/moon astronomy, "
-        "zodiac, calendar with holidays/seasons/own entries, 5-year history, PNG charts, geo clock, in-window "
-        "navigation). AnyCPU, .NET 4.7.2, one file %Plugins% Windows WorldWeather.dll. Verified in "
-        "MediaPortal 1.39 x64 (lang=en, theme=dark) and x86 (lang=de, theme=light): loads (window 7977), live "
-        "data Berlin, history pressure 1017/1022/1019 hPa, min wind 8 km/h, humidity + pressure charts created, "
-        "provider icon set, German labels (Temperatur, Di, Leichter Regen).")
+        "1.3.0.999: adds an optional second weather provider. Provider=OpenWeatherMap (API 2.5, own API key "
+        "in the configuration dialogue, default stays Open-Meteo) maps current weather and the 3-hour/5-day "
+        "forecast (condition IDs to the WMO scheme used by icons/texts, day/night from the icon, sunrise/sunset, "
+        "visibility, 16 hourly slots, daily min/max/precipitation). Offline-verified parser with sample payloads; "
+        "live call returns HTTP 401 without a valid key and logs gracefully. Plus everything from 1.1/1.2 "
+        "(Open-Meteo, images, feeds, astronomy, calendar, 5-year history incl. hourly pressure/humidity/wind, "
+        "charts dark/light, provider badge, en/de). Verified in MediaPortal 1.39 x64 and x86 (Ares).")
     ET.SubElement(general, "DevelopmentStatus").text = "Stable"
     ET.SubElement(general, "OnlineLocation")
     ET.SubElement(general, "ReleaseDate").text = "2026-12-15T00:00:00"
