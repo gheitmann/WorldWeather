@@ -1,0 +1,9 @@
+_incoming/
+*.log
+*.csv
+*.suo
+*.user
+.vs/
+bin/
+obj/
+packaging/indexed.xml
