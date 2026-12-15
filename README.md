@@ -6,16 +6,16 @@ of the original — window ID **7977**, the `WorldWeather*.xml` skin files of th
 MediaPortal skins, and the `#WorldWeather.*` skin properties — and uses
 **Open-Meteo** (free, no API key, no expiring subscription) as weather source.
 
-Status: **1.3.0.999 — optional second provider (OpenWeatherMap) added.** Not a single line of the original
-obfuscated binaries was used.
+Status: **1.3.1.999 — hourly trend icons completed, every `#WorldWeather.*` property of the existing
+skin XML files is filled.** Not a single line of the original obfuscated binaries was used.
 
 ## Version and package
 
 | Item | Value |
 |---|---|
-| Version | **1.3.0.999** |
-| Package | `dist/WorldWeather-1.3.0.999-MP139.mpe1` — 1 file, 40.128 B, SHA-256 `4721d42e49121146de29f2b056dfa5a3822bd36f21a31b2ec460177d383d125b` |
-| Plugin | `%Plugins%\Windows\WorldWeather.dll` — AnyCPU, 92.672 B, .NET Framework 4.7.2 |
+| Version | **1.3.1.999** |
+| Package | `dist/WorldWeather-1.3.1.999-MP139.mpe1` — 2 entries (DLL + manifest), 40.353 B, SHA-256 `d090e87c7d2cfb2dac912ed0663f53a2d0802692e7db565bb6aab6f8da2a1808` |
+| Plugin | `%Plugins%\Windows\WorldWeather.dll` — AnyCPU, 93.696 B, .NET Framework 4.7.2 |
 | Dependency | none (uses the `Newtonsoft.Json.dll` shipped with MediaPortal 1.39) |
 
 ## Features

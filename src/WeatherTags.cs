@@ -159,6 +159,26 @@ namespace WorldWeather
       return File.Exists(p) ? p : "";
     }
 
+    /// <summary>Trend-Richtung fuer die Stunden-Icons der Skins: up/down/constant (leer bei fehlenden Werten).</summary>
+    public static string TrendName(double current, double previous)
+    {
+      if (double.IsNaN(current) || double.IsNaN(previous)) return "";
+      if (current > previous + 0.001) return "up";
+      if (current < previous - 0.001) return "down";
+      return "constant";
+    }
+
+    /// <summary>Skin-Textur zum Trend (Media\WorldWeather\Condition\up|down|constant.png), leer wenn die Haut sie nicht mitbringt.</summary>
+    public static string TrendImage(double current, double previous)
+    {
+      string name = TrendName(current, previous);
+      if (name == "") return "";
+      string skin = SkinDir;
+      if (string.IsNullOrEmpty(skin)) return "";
+      string p = Path.Combine(skin, "Media", "WorldWeather", "Condition", name + ".png");
+      return File.Exists(p) ? p : "";
+    }
+
     private static int CompassIndex(int degree)
     {
       int d = ((degree % 360) + 360) % 360;
@@ -273,6 +293,14 @@ namespace WorldWeather
           Set(p + "Precipitation", Precip(loc, h.Precipitation));
           Set(p + "CloudCoverage", h.CloudCover >= 0 ? h.CloudCover + "%" : "");
           Set(p + "WindSpeed", Wind(loc, h.WindSpeed));
+          double prevTemp = (i == 0) ? (snap.Now != null ? snap.Now.Temperature : double.NaN) : snap.Hours[i - 1].Temperature;
+          double prevPres = (i == 0) ? (snap.Now != null ? snap.Now.Pressure : double.NaN) : snap.Hours[i - 1].Pressure;
+          int prevHum = (i == 0) ? (snap.Now != null ? snap.Now.Humidity : -1) : snap.Hours[i - 1].Humidity;
+          double prevPrecip = (i == 0) ? (snap.Now != null ? snap.Now.Precipitation : double.NaN) : snap.Hours[i - 1].Precipitation;
+          Set(p + "TemperatureImage", TrendImage(h.Temperature, prevTemp));
+          Set(p + "PressureImage", TrendImage(h.Pressure, prevPres));
+          Set(p + "HumidityImage", h.Humidity >= 0 && prevHum >= 0 ? TrendImage(h.Humidity, prevHum) : "");
+          Set(p + "PrecipitationImage", TrendImage(h.Precipitation, prevPrecip));
           if (h.WindDirection >= 0)
           {
             int ci = CompassIndex(h.WindDirection);
@@ -285,7 +313,8 @@ namespace WorldWeather
         else
         {
           foreach (string suffix in new[] { "StartTime", "StartDate", "StartDay", "Temperature", "Condition", "IconNumber", "IconImage",
-                                            "Humidity", "Pressure", "Precipitation", "CloudCoverage", "WindSpeed", "WindDirection", "WindDirectionDegree", "WindDirectionImage" })
+                                            "Humidity", "Pressure", "Precipitation", "CloudCoverage", "WindSpeed", "WindDirection", "WindDirectionDegree", "WindDirectionImage",
+                                            "TemperatureImage", "PressureImage", "HumidityImage", "PrecipitationImage" })
             Set(p + suffix, "");
         }
       }

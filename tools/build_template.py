@@ -12,7 +12,7 @@ OTHER = os.path.join(ROOT, "_other")
 SECTIONS = os.path.join(ROOT, "packaging", "sections.xml")
 OUT = os.path.join(ROOT, "packaging", "template.xml")
 NS = uuid.UUID("6b1c9e4d-2a7f-4d3e-9f5a-8c0b1d2e3f4a")
-VERSION = (1, 3, 0, 999)
+VERSION = (1, 3, 1, 999)
 
 
 def relpath(path):
@@ -50,14 +50,14 @@ def main():
     ET.SubElement(root, "Version").text = "2.0"
 
     deps = ET.SubElement(ET.SubElement(root, "Dependencies"), "Items")
-    msg = "World Weather (SharpDX) 1.3.0.999 targets MediaPortal 1.39. Other MP1 releases are unverified."
+    msg = "World Weather (SharpDX) 1.3.1.999 targets MediaPortal 1.39. Other MP1 releases are unverified."
     dependency(deps, "MediaPortal", (1, 4, 0, 0), (1, 999, 999, 999), True, msg)
     dependency(deps, "Installer", (1, 4, 0, 0), (1, 999, 999, 999), True, msg)
 
     root.append(copy.deepcopy(ET.parse(SECTIONS).getroot()))
 
     general = ET.SubElement(root, "GeneralInfo")
-    ET.SubElement(general, "Name").text = "World Weather (SharpDX) 1.3.0.999 (MP 1.39)"
+    ET.SubElement(general, "Name").text = "World Weather (SharpDX) 1.3.1.999 (MP 1.39)"
     ET.SubElement(general, "Id").text = str(NS)
     ET.SubElement(general, "Author").text = "clean-room rebuild by gheitmann (successor of World Weather by Micropolis)"
     ET.SubElement(general, "HomePage").text = "https://github.com/gheitmann/WorldWeather"
@@ -73,13 +73,14 @@ def main():
         "geo clock - published as #WorldWeather.* skin properties (window ID 7977, compatible with the "
         "WorldWeather*.xml skin files of MediaPortal skins).")
     ET.SubElement(general, "VersionDescription").text = (
-        "1.3.0.999: adds an optional second weather provider. Provider=OpenWeatherMap (API 2.5, own API key "
-        "in the configuration dialogue, default stays Open-Meteo) maps current weather and the 3-hour/5-day "
-        "forecast (condition IDs to the WMO scheme used by icons/texts, day/night from the icon, sunrise/sunset, "
-        "visibility, 16 hourly slots, daily min/max/precipitation). Offline-verified parser with sample payloads; "
-        "live call returns HTTP 401 without a valid key and logs gracefully. Plus everything from 1.1/1.2 "
-        "(Open-Meteo, images, feeds, astronomy, calendar, 5-year history incl. hourly pressure/humidity/wind, "
-        "charts dark/light, provider badge, en/de). Verified in MediaPortal 1.39 x64 and x86 (Ares).")
+        "1.3.1.999: completes the hourly trend icons of the WorldWeather*.xml skin files. "
+        "ForecastHour0..15TemperatureImage, ForecastHourNPressureImage, ForecastHourNHumidityImage and "
+        "ForecastHourNPrecipitationImage now point to the skin textures Media\\WorldWeather\\Condition\\"
+        "up.png, down.png or constant.png (comparison with the previous hour, hour 0 against the current "
+        "values; empty if the skin has no such textures). With that, all #WorldWeather.* properties used "
+        "by the existing skin XML files are filled. Plus everything from 1.3.0 (optional OpenWeatherMap "
+        "provider) and 1.1/1.2 (Open-Meteo, images, feeds, astronomy, calendar, 5-year history, charts, "
+        "provider badge, en/de).")
     ET.SubElement(general, "DevelopmentStatus").text = "Stable"
     ET.SubElement(general, "OnlineLocation")
     ET.SubElement(general, "ReleaseDate").text = "2026-12-15T00:00:00"
