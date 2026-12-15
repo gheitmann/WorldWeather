@@ -11,6 +11,8 @@ namespace WorldWeather
   /// <summary>Erzeugt die Chart-PNGs (Tages-/Stunden-/Historien-Temperatur) im Thumbs-Ordner.</summary>
   public static class Charts
   {
+    public static string Theme = "dark";
+
     public static string Dir
     {
       get
@@ -35,7 +37,7 @@ namespace WorldWeather
         hi[i] = snap.Days[i].TempMax;
         lo[i] = snap.Days[i].TempMin;
       }
-      return LineChart("chart-day.png", labels, hi, lo, "°C");
+      return LineChart("chart-day.png", labels, hi, lo, "°C", "°C");
     }
 
     public static string HourChart(WeatherSnapshot snap, WeatherLocation loc)
@@ -49,15 +51,20 @@ namespace WorldWeather
         labels[i] = snap.Hours[i].Time.ToString("HH", CultureInfo.InvariantCulture);
         t[i] = snap.Hours[i].Temperature;
       }
-      return LineChart("chart-hour.png", labels, t, null, "°C");
+      return LineChart("chart-hour.png", labels, t, null, "°C", "°C");
     }
 
-    public static string HistoryChart(string file, string[] labels, double[] max, double[] min)
+    public static string HistoryChart(string file, string[] labels, double[] s1, string unit)
     {
-      return LineChart(file, labels, max, min, "°C");
+      return LineChart(file, labels, s1, null, unit, unit);
     }
 
-    public static string LineChart(string fileName, string[] labels, double[] s1, double[] s2, string unit)
+    public static string HistoryChart(string file, string[] labels, double[] max, double[] min, string unit)
+    {
+      return LineChart(file, labels, max, min, unit, unit);
+    }
+
+    public static string LineChart(string fileName, string[] labels, double[] s1, double[] s2, string unit, string legendUnit = "")
     {
       try
       {
@@ -81,10 +88,11 @@ namespace WorldWeather
           g.Clear(Color.Transparent);
           const int left = 40, top = 16, right = 14, bottom = 26;
           int pw = w - left - right, ph = h - top - bottom;
-          using (var grid = new Pen(Color.FromArgb(70, 255, 255, 255), 1f))
-          using (var axis = new Pen(Color.FromArgb(160, 255, 255, 255), 1f))
+          bool light = string.Equals(Theme, "light", StringComparison.OrdinalIgnoreCase);
+          using (var grid = new Pen(light ? Color.FromArgb(60, 0, 0, 0) : Color.FromArgb(70, 255, 255, 255), 1f))
+          using (var axis = new Pen(light ? Color.FromArgb(140, 0, 0, 0) : Color.FromArgb(160, 255, 255, 255), 1f))
           using (var font = new Font("Segoe UI", 8f))
-          using (var brush = new SolidBrush(Color.FromArgb(230, 255, 255, 255)))
+          using (var brush = new SolidBrush(light ? Color.FromArgb(220, 0, 0, 0) : Color.FromArgb(230, 255, 255, 255)))
           {
             for (int r = 0; r <= 3; r++)
             {
@@ -102,8 +110,8 @@ namespace WorldWeather
               SizeF sz = g.MeasureString(lbl, font);
               g.DrawString(lbl, font, brush, x - sz.Width / 2f, top + ph + 5);
             }
-            DrawSeries(g, s1, mn, mx, left, top, pw, ph, Color.FromArgb(255, 255, 170, 40));
-            if (s2 != null) DrawSeries(g, s2, mn, mx, left, top, pw, ph, Color.FromArgb(255, 90, 180, 255));
+            DrawSeries(g, s1, mn, mx, left, top, pw, ph, light ? Color.FromArgb(255, 190, 60, 0) : Color.FromArgb(255, 255, 170, 40));
+            if (s2 != null) DrawSeries(g, s2, mn, mx, left, top, pw, ph, light ? Color.FromArgb(255, 0, 90, 200) : Color.FromArgb(255, 90, 180, 255));
           }
           Directory.CreateDirectory(Dir);
           string path = Path.Combine(Dir, fileName);
@@ -137,6 +145,48 @@ namespace WorldWeather
         if (pts.Count > 1) g.DrawLines(pen, pts.ToArray());
         foreach (PointF p in pts) g.FillEllipse(dot, p.X - 2.5f, p.Y - 2.5f, 5f, 5f);
       }
+    }
+
+    /// <summary>Einfaches Anbieter-Icon ("Open-Meteo") fuer die *ProviderImage-Properties.</summary>
+    public static string ProviderBadge()
+    {
+      try
+      {
+        Directory.CreateDirectory(Dir);
+        string path = Path.Combine(Dir, "provider_openmeteo.png");
+        using (var bmp = new Bitmap(128, 36, PixelFormat.Format32bppArgb))
+        using (var g = Graphics.FromImage(bmp))
+        {
+          g.SmoothingMode = SmoothingMode.AntiAlias;
+          g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias;
+          g.Clear(Color.Transparent);
+          using (var path2 = RoundedRect(new Rectangle(0, 0, 127, 35), 8))
+          using (var fill = new LinearGradientBrush(new Rectangle(0, 0, 128, 36), Color.FromArgb(255, 40, 130, 200), Color.FromArgb(255, 20, 70, 140), 90f))
+            g.FillPath(fill, path2);
+          using (var font = new Font("Segoe UI", 11f, FontStyle.Bold))
+          using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            g.DrawString("Open-Meteo", font, Brushes.White, new RectangleF(0, 0, 128, 36), sf);
+          bmp.Save(path, ImageFormat.Png);
+        }
+        return path;
+      }
+      catch (Exception ex)
+      {
+        MediaPortal.GUI.Library.Log.Error("WorldWeather: provider badge failed: {0}", ex.Message);
+        return "";
+      }
+    }
+
+    private static GraphicsPath RoundedRect(Rectangle r, int radius)
+    {
+      var gp = new GraphicsPath();
+      int d = radius * 2;
+      gp.AddArc(r.X, r.Y, d, d, 180, 90);
+      gp.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+      gp.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+      gp.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+      gp.CloseFigure();
+      return gp;
     }
   }
 }

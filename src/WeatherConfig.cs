@@ -51,6 +51,8 @@ namespace WorldWeather
     public string SatelliteUrl = "";
     public string StarrySkyUrl = "";
     public string StarrySkyDescription = "";
+    public string ChartTheme = "dark";
+    public string Language = "auto";
 
     public static string FileName
     {
@@ -86,6 +88,8 @@ namespace WorldWeather
         cfg.SatelliteUrl = ReadString(root, "SatelliteUrl", "");
         cfg.StarrySkyUrl = ReadString(root, "StarrySkyUrl", "");
         cfg.StarrySkyDescription = ReadString(root, "StarrySkyDescription", "");
+        cfg.ChartTheme = ReadString(root, "ChartTheme", "dark");
+        cfg.Language = ReadString(root, "Language", "auto");
 
         XmlNodeList nodes = root.SelectNodes("Locations/Location");
         if (nodes != null)
@@ -171,6 +175,8 @@ namespace WorldWeather
         root.SetAttribute("SatelliteUrl", SatelliteUrl ?? "");
         root.SetAttribute("StarrySkyUrl", StarrySkyUrl ?? "");
         root.SetAttribute("StarrySkyDescription", StarrySkyDescription ?? "");
+        root.SetAttribute("ChartTheme", string.IsNullOrEmpty(ChartTheme) ? "dark" : ChartTheme);
+        root.SetAttribute("Language", string.IsNullOrEmpty(Language) ? "auto" : Language);
         XmlElement locs = doc.CreateElement("Locations");
         root.AppendChild(locs);
         foreach (WeatherLocation loc in Locations)

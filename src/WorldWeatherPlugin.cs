@@ -115,6 +115,8 @@ namespace WorldWeather
         Log.Info("WorldWeather: disabled in configuration");
         return;
       }
+      Lang.Init(_cfg.Language);
+      Charts.Theme = _cfg.ChartTheme;
       WeatherLocation loc = _cfg.Active;
       if (loc == null)
       {
@@ -134,6 +136,11 @@ namespace WorldWeather
                  Get("HistoryYearCount"), !string.IsNullOrEmpty(Get("HistoryYearTemperatureChart")),
                  Get("Feed0Description"), Get("Feed0Text").Length > 40 ? Get("Feed0Text").Substring(0, 40) + "..." : Get("Feed0Text"),
                  Get("ImageWeather0Enabled"), Get("ImageGeoClock"), Get("CalendarSpringSeason"));
+        Log.Info("WorldWeather: limits: lang={0} theme={1} transTemp={2} day0={3} cond0={4} histMinP={5} histMaxP={6} histMeanP={7} histMinWind={8} humChart={9} presChart={10} providerIcon={11}",
+                 Lang.Language, _cfg.ChartTheme, Get("TranslationTemperature"), Get("ForecastDay0Day"), Get("ForecastDay0Condition"),
+                 Get("HistoryYear0MinPressure"), Get("HistoryYear0MaxPressure"), Get("HistoryYear0MinMaxPressure"), Get("HistoryYear0MinWindSpeed"),
+                 !string.IsNullOrEmpty(Get("HistoryYearHumidityChart")), !string.IsNullOrEmpty(Get("HistoryYearPressureChart")),
+                 !string.IsNullOrEmpty(Get("ProviderImage")));
         WeatherNow now = snap.Now;
         Log.Info("WorldWeather: published {0}: {1}, {2}, wind {3}, pressure {4}, humidity {5}, icon {6}; hours={7} days={8}",
                  loc.Name,

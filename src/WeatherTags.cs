@@ -11,6 +11,11 @@ namespace WorldWeather
   {
     public static string Condition(int code)
     {
+      return Lang.Condition(code);
+    }
+
+    public static string ConditionEn(int code)
+    {
       switch (code)
       {
         case 0: return "Clear sky";
@@ -234,7 +239,7 @@ namespace WorldWeather
         {
           DayItem d = snap.Days[i];
           int icon = Wmo.Icon(d.WeatherCode, true);
-          Set(p + "Day", d.Date.ToString("ddd", CultureInfo.InvariantCulture));
+          Set(p + "Day", Lang.DayName(d.Date));
           Set(p + "Date", d.Date.ToString("dd.MM.", CultureInfo.InvariantCulture));
           Set(p + "High", Temp(loc, d.TempMax));
           Set(p + "Low", Temp(loc, d.TempMin));
@@ -258,7 +263,7 @@ namespace WorldWeather
           int icon = Wmo.Icon(h.WeatherCode, true);
           Set(p + "StartTime", h.Time.ToString("HH:mm", CultureInfo.InvariantCulture));
           Set(p + "StartDate", h.Time.ToString("dd.MM.", CultureInfo.InvariantCulture));
-          Set(p + "StartDay", h.Time.ToString("ddd", CultureInfo.InvariantCulture));
+          Set(p + "StartDay", Lang.DayName(h.Time));
           Set(p + "Temperature", Temp(loc, h.Temperature));
           Set(p + "Condition", Wmo.Condition(h.WeatherCode));
           Set(p + "IconNumber", icon.ToString(CultureInfo.InvariantCulture));

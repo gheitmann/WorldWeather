@@ -12,7 +12,7 @@ OTHER = os.path.join(ROOT, "_other")
 SECTIONS = os.path.join(ROOT, "packaging", "sections.xml")
 OUT = os.path.join(ROOT, "packaging", "template.xml")
 NS = uuid.UUID("6b1c9e4d-2a7f-4d3e-9f5a-8c0b1d2e3f4a")
-VERSION = (1, 1, 0, 999)
+VERSION = (1, 2, 0, 999)
 
 
 def relpath(path):
@@ -50,14 +50,14 @@ def main():
     ET.SubElement(root, "Version").text = "2.0"
 
     deps = ET.SubElement(ET.SubElement(root, "Dependencies"), "Items")
-    msg = "World Weather (SharpDX) 1.1.0.999 targets MediaPortal 1.39. Other MP1 releases are unverified."
+    msg = "World Weather (SharpDX) 1.2.0.999 targets MediaPortal 1.39. Other MP1 releases are unverified."
     dependency(deps, "MediaPortal", (1, 4, 0, 0), (1, 999, 999, 999), True, msg)
     dependency(deps, "Installer", (1, 4, 0, 0), (1, 999, 999, 999), True, msg)
 
     root.append(copy.deepcopy(ET.parse(SECTIONS).getroot()))
 
     general = ET.SubElement(root, "GeneralInfo")
-    ET.SubElement(general, "Name").text = "World Weather (SharpDX) 1.1.0.999 (MP 1.39)"
+    ET.SubElement(general, "Name").text = "World Weather (SharpDX) 1.2.0.999 (MP 1.39)"
     ET.SubElement(general, "Id").text = str(NS)
     ET.SubElement(general, "Author").text = "clean-room rebuild by gheitmann (successor of World Weather by Micropolis)"
     ET.SubElement(general, "HomePage").text = "https://github.com/gheitmann/WorldWeather"
@@ -73,22 +73,19 @@ def main():
         "geo clock - published as #WorldWeather.* skin properties (window ID 7977, compatible with the "
         "WorldWeather*.xml skin files of MediaPortal skins).")
     ET.SubElement(general, "VersionDescription").text = (
-        "1.1.0.999: feature-complete clean-room rebuild (no code of the original closed-source plugin). "
-        "1.1.0.999 adds to phase 1 (Open-Meteo current/daily/hourly, config dialogue, core properties): "
-        "translations (67 Translation* tags), location data (time/date/coordinates/time zone), astronomy "
-        "(sunrise/sunset, civil twilight, sunshine duration, sun culmination/altitude/azimuth/distance/diameter, "
-        "moonrise/moonset/culmination/altitude/azimuth/phase/phase image/distance/diameter, zodiac incl. image, "
-        "geo clock image), calendar (ISO week, holidays and seasons for the next occurrence incl. weekday, "
-        "5 own calendar entries), weather images from URLs (up to 11, cached in Thumbs\WorldWeather), "
-        "picture of the day, satellite and starry-sky images, up to 3 RSS/Atom feeds (newest headline; handles "
-        "301/302/307/308 redirects), history of the same day over the last 5 years from the Open-Meteo archive "
-        "with averages and records, generated PNG charts (7-day high/low, 16-hour temperature, 5-year history) "
-        "and in-window navigation (left/right = view: Condition, Image, Astronomy, Calendar, History; "
-        "up/down = condition view: Normal, Graphic, Hour, History). AnyCPU, .NET 4.7.2, one file "
-        "%Plugins%\Windows\WorldWeather.dll (75,264 B). Verified in MediaPortal 1.39 x64 and x86 with Ares "
-        "skin: plugin loads (window 7977), live Open-Meteo data for Berlin, extras log (week 51, zodiac "
-        "Sagittarius, moon Waxing crescent, sunrise 08:10, sunset 15:52, 5 history years, charts/images/feeds "
-        "created), BasicHome shows 7°C and the condition icon.")
+        "1.2.0.999: removes the known limits of 1.1.0.999. History now also downloads the hourly data of the "
+        "five archive days (relative humidity, pressure, wind): HistoryYearNMaxPressure / MinPressure / "
+        "MinMaxPressure (hourly mean) and MinWindSpeed are filled, plus two new charts (chart-history-humidity.png, "
+        "chart-history-pressure.png). Chart theme selectable (ChartTheme dark|light, config dialogue), provider "
+        "icons generated (provider_openmeteo.png for all *ProviderImage properties), language selectable "
+        "(Language auto|en|de; German translations for all 67 Translation* labels, WMO condition texts and "
+        "weekday names; auto reads MediaPortal.xml general/language). Plus everything from 1.1.0.999 (Open-Meteo "
+        "current/daily/hourly, images from URLs, RSS/Atom feeds with redirect handling, sun/moon astronomy, "
+        "zodiac, calendar with holidays/seasons/own entries, 5-year history, PNG charts, geo clock, in-window "
+        "navigation). AnyCPU, .NET 4.7.2, one file %Plugins% Windows WorldWeather.dll. Verified in "
+        "MediaPortal 1.39 x64 (lang=en, theme=dark) and x86 (lang=de, theme=light): loads (window 7977), live "
+        "data Berlin, history pressure 1017/1022/1019 hPa, min wind 8 km/h, humidity + pressure charts created, "
+        "provider icon set, German labels (Temperatur, Di, Leichter Regen).")
     ET.SubElement(general, "DevelopmentStatus").text = "Stable"
     ET.SubElement(general, "OnlineLocation")
     ET.SubElement(general, "ReleaseDate").text = "2026-12-15T00:00:00"

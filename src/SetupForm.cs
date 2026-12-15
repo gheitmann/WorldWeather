@@ -18,6 +18,8 @@ namespace WorldWeather
     private readonly CheckBox _enabled;
     private readonly ComboBox _wind;
     private readonly ComboBox _pressure;
+    private readonly ComboBox _chartTheme;
+    private readonly ComboBox _language;
     private readonly Label _status;
     private readonly TextBox _feeds;
     private readonly TextBox _images;
@@ -68,6 +70,8 @@ namespace WorldWeather
 
       AddComboRow(tabWeather, "Wind unit:", ref y, new[] { "Kmh", "Ms", "Mph", "Kts" }, out _wind);
       AddComboRow(tabWeather, "Pressure unit:", ref y, new[] { "Hpa", "Mmhg" }, out _pressure);
+      AddComboRow(tabWeather, "Chart theme:", ref y, new[] { "dark", "light" }, out _chartTheme);
+      AddComboRow(tabWeather, "Language (auto/en/de):", ref y, new[] { "auto", "en", "de" }, out _language);
 
       var lblRef = new Label();
       lblRef.Text = "Refresh interval (minutes):"; lblRef.Left = 12; lblRef.Top = y + 4; lblRef.Width = 160; tabWeather.Controls.Add(lblRef);
@@ -172,6 +176,10 @@ namespace WorldWeather
       }
       if (_wind.SelectedIndex < 0) _wind.SelectedIndex = 0;
       if (_pressure.SelectedIndex < 0) _pressure.SelectedIndex = 0;
+      _chartTheme.SelectedItem = _cfg.ChartTheme;
+      if (_chartTheme.SelectedIndex < 0) _chartTheme.SelectedIndex = 0;
+      _language.SelectedItem = _cfg.Language;
+      if (_language.SelectedIndex < 0) _language.SelectedIndex = 0;
     }
 
     private void LoadExtras()
@@ -223,6 +231,8 @@ namespace WorldWeather
       _cfg.ActiveLocation = 0;
       _cfg.Enabled = _enabled.Checked;
       _cfg.RefreshMinutes = (int)_refresh.Value;
+      _cfg.ChartTheme = _chartTheme.SelectedItem.ToString();
+      _cfg.Language = _language.SelectedItem.ToString();
 
       _cfg.Images.Clear();
       foreach (string line in SplitLines(_images.Text))

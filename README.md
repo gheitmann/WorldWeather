@@ -6,16 +6,16 @@ of the original — window ID **7977**, the `WorldWeather*.xml` skin files of th
 MediaPortal skins, and the `#WorldWeather.*` skin properties — and uses
 **Open-Meteo** (free, no API key, no expiring subscription) as weather source.
 
-Status: **1.1.0.999 — feature set complete.** Not a single line of the original
+Status: **1.2.0.999 — feature set complete, known limits removed.** Not a single line of the original
 obfuscated binaries was used.
 
 ## Version and package
 
 | Item | Value |
 |---|---|
-| Version | **1.1.0.999** |
-| Package | `dist/WorldWeather-1.1.0.999-MP139.mpe1` — 1 file, 33.500 B, SHA-256 `ac92c9fd4cf98fa91caefdf755a63fa23c654de04134eed883cfae62b54c7e3e` |
-| Plugin | `%Plugins%\Windows\WorldWeather.dll` — AnyCPU, 75.264 B, .NET Framework 4.7.2 |
+| Version | **1.2.0.999** |
+| Package | `dist/WorldWeather-1.2.0.999-MP139.mpe1` — 1 file, 37.534 B, SHA-256 `03d86c745b86d370732089fa3c5990826a11a358cc82ef88254f57a03659567c` |
+| Plugin | `%Plugins%\Windows\WorldWeather.dll` — AnyCPU, 86.528 B, .NET Framework 4.7.2 |
 | Dependency | none (uses the `Newtonsoft.Json.dll` shipped with MediaPortal 1.39) |
 
 ## Features
@@ -48,13 +48,24 @@ obfuscated binaries was used.
 - **Feeds:** up to **3 RSS/Atom feeds**, newest item (title + description,
   HTML stripped, 300 chars) as `Feed0..2Text`, feed title as
   `Feed0..2Description`; redirect handling incl. HTTP 308.
-- **History:** same day of the last **5 years** from the Open-Meteo archive API
-  (weather code, max/min temperature, precipitation, max wind), averages and
-  records (with years), cached per day in `<Thumbs>\WorldWeather\history.json`.
-- **Charts:** generated PNG line charts (transparent background, dark-skin
-  friendly labels) in `<Thumbs>\WorldWeather\`: `chart-day.png` (7-day high/low),
-  `chart-hour.png` (16-hour temperature), `chart-history.png` (5-year max/min).
-- **Translations:** all 67 `#WorldWeather.Translation*` labels in English.
+- **History:** same day of the last **5 years** from the Open-Meteo archive API —
+  daily values (weather code, max/min temperature, precipitation, max wind) plus
+  the hourly curve of each day for humidity (mean), pressure (min/max/mean) and
+  wind (min); `HistoryYearNMinPressure/MaxPressure/MinMaxPressure` and
+  `MinWindSpeed` are filled; averages and records with years; cached per day in
+  `<Thumbs>\WorldWeather\history.json` (cache v2).
+- **Charts:** generated PNG line charts (transparent background) in
+  `<Thumbs>\WorldWeather\`: `chart-day.png` (7-day high/low), `chart-hour.png`
+  (16-hour temperature), `chart-history.png` (5-year max/min),
+  `chart-history-humidity.png`, `chart-history-pressure.png`; theme
+  `ChartTheme` = `dark` (light labels) or `light` (dark labels), set in the
+  config dialogue.
+- **Translations:** all 67 `#WorldWeather.Translation*` labels in **English and
+  German** (`Language` = `auto` | `en` | `de`; `auto` reads
+  `MediaPortal.xml` → general/language). German also covers the WMO condition
+  texts and weekday names.
+- **Provider icons:** `provider_openmeteo.png` is generated into
+  `<Thumbs>\WorldWeather\` and used for all `*ProviderImage` properties.
 
 ## Configuration (`%Config%\WorldWeather.xml`)
 
@@ -66,6 +77,7 @@ Edited in *MediaPortal Configuration > Plugins > World Weather* (tabs
 | Enable weather updates, Refresh interval | master switch, minutes (1–1440, default 30) |
 | Location name / Latitude / Longitude / Time zone | WGS84 decimal degrees, IANA zone or `auto` |
 | Wind unit / Pressure unit | Kmh, Ms, Mph, Kts / Hpa, Mmhg |
+| Chart theme / Language | dark, light / auto, en, de |
 | Weather images | one per line: `URL \| Description` (max 11) |
 | Feeds | one URL per line (max 3) |
 | Picture of the day / Satellite / Starry sky URL (+ description) | optional image URLs |
@@ -76,19 +88,21 @@ Edited in *MediaPortal Configuration > Plugins > World Weather* (tabs
 | Check | Result |
 |---|---|
 | Build (MSBuild 18, .NET 4.7.2, AnyCPU) | 0 errors, `WorldWeather.dll` 75.264 B |
-| Client **x64** | `WorldWeather.dll file version: 1.1.0.999`; `Init (window 7977, skin loaded=True, locations=1, enabled=True, active=0)` |
+| Client **x64** (en, dark) | `WorldWeather.dll file version: 1.2.0.999`; `limits: lang=en theme=dark transTemp=Temperature day0=Tue cond0=Slight rain histMinP=1017 hPa histMaxP=1022 hPa histMeanP=1019 hPa histMinWind=8 km/h humChart=True presChart=True providerIcon=True` |
 | Live weather | `published Berlin: 7°C, Slight rain, wind 8 km/h, pressure 1021 hPa, humidity 97%, icon 11; hours=16 days=7`; `today high 10°C, low 2°C … tomorrow: high 10°C, low 5°C, Overcast` |
 | Extras | `week=51 zodiac=Sagittarius moon=Waxing crescent sunrise=08:10 sunset=15:52 dewpoint=7°C uv=0 visibility=6.7 km dayChart=True hourChart=True historyYears=5 historyChart=True feed0=tagesschau.de - Die Nachrichten der ARD feed0text="Hidden Champions" an der Börse … img0=true` |
-| Files | `chart-day.png`, `chart-hour.png`, `chart-history.png`, `history.json`, `ImageWeather0.jpg`, `PictureOfDay.jpg`, `Satellite.jpg`, `StarrySky.jpg` in `<Thumbs>\WorldWeather` |
-| Client **x86** | same results, `End loading` 279 ms, `file version: 1.1.0.999` |
+| Files | `chart-day.png`, `chart-hour.png`, `chart-history.png`, `chart-history-humidity.png`, `chart-history-pressure.png`, `history.json`, `provider_openmeteo.png`, `ImageWeather0.jpg`, `PictureOfDay.jpg`, `Satellite.jpg`, `StarrySky.jpg` in `<Thumbs>\WorldWeather` |
+| Client **x86** (de, light) | `limits: lang=de theme=light transTemp=Temperatur day0=Di cond0=Leichter Regen histMinP=1017 hPa histMaxP=1022 hPa histMeanP=1019 hPa histMinWind=8 km/h humChart=True presChart=True providerIcon=True`; `published Berlin: 7°C, Leichter Regen …`; `tomorrow: high 10°C, low 5°C, Bedeckt` |
 | Skin | Ares BasicHome shows the temperature (7°C) and condition icon |
 | Package | `WorldWeather-1.1.0.999-MP139.mpe1`: 1 file, 33.500 B, SHA-256 `ac92c9fd…7e3e`, metadata OK |
 
-Known limits: chart colours are tuned for dark skins; history values for
-humidity/pressure are not available from the daily archive API (properties stay
-empty); provider icons (AccuWeather/Foreca/…) are not shipped; translations are
-English only; the original history sensor-style properties (min/max pressure,
-min wind) stay empty.
+Limits of 1.1.0.999 removed in 1.2.0.999: chart theme selectable;
+history humidity/pressure/wind from hourly archive data (properties + charts);
+provider icon generated (own Open-Meteo badge instead of empty properties);
+German translations (labels, conditions, weekday names). Remaining notes: the
+original third-party provider icons (AccuWeather/Foreca/…) are not shipped;
+`HistoryYearNMinMaxPressure` is the hourly mean of the day; chart images are
+generated on refresh and need a writable Thumbs folder.
 
 Origin: see `NOTICE.md`; the evaluated skin tag inventory is in
 `docs/WORLDWEATHER-TAGS.md` and `docs/skin-tags.txt`.

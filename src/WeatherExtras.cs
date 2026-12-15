@@ -141,7 +141,7 @@ namespace WorldWeather
 
     public static void PublishTranslations()
     {
-      foreach (KeyValuePair<string, string> kv in Tr) Set("Translation" + kv.Key, kv.Value);
+      foreach (KeyValuePair<string, string> kv in Tr) Set("Translation" + kv.Key, Lang.T(kv.Key, kv.Value));
     }
 
     #endregion
@@ -192,9 +192,10 @@ namespace WorldWeather
       Set("ForecastDayCount", snap.Days.Count.ToString(CultureInfo.InvariantCulture));
       Set("ForecastHourProvider", "Open-Meteo");
       Set("HourForecastProvider", "Open-Meteo");
+      string badge = Charts.ProviderBadge();
       foreach (string t in new[] { "ProviderImage", "ForecastProviderImage", "HourForecastProviderImage", "ForecastHourProviderImage",
                                    "HistoryProviderImage", "HistoryDayProviderImage", "HistoryYearProviderImage" })
-        Set(t, "");
+        Set(t, badge);
     }
 
     #endregion
@@ -303,7 +304,7 @@ namespace WorldWeather
     private static void SetHoliday(string name, DateTime d)
     {
       Set("Calendar" + name, d.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture));
-      Set("Calendar" + name + "WeekDay", d.ToString("ddd", CultureInfo.InvariantCulture));
+      Set("Calendar" + name + "WeekDay", Lang.DayName(d));
     }
 
     private static int IsoWeek(DateTime d)
@@ -353,7 +354,7 @@ namespace WorldWeather
               cand = new DateTime(today.Year, mm, Math.Min(dd, dmax));
               if (cand.Date < today) cand = new DateTime(today.Year + 1, mm, Math.Min(dd, DateTime.DaysInMonth(today.Year + 1, mm)));
               day = cand.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
-              wd = cand.ToString("ddd", CultureInfo.InvariantCulture);
+              wd = Lang.DayName(cand);
             }
             catch (Exception) { }
           }
@@ -529,18 +530,40 @@ namespace WorldWeather
     #region History
 
     private static string HistoryCacheFile { get { return Path.Combine(ThumbsDir, "history.json"); } }
+    private const int HistoryCacheVersion = 2;
 
-    private static JArray LoadHistoryCache(out string date)
+    private static JArray LoadHistoryCache(out string date, out int version)
     {
-      date = "";
+      date = ""; version = 0;
       try
       {
         if (!File.Exists(HistoryCacheFile)) return null;
         var root = JObject.Parse(File.ReadAllText(HistoryCacheFile));
         date = (root["date"] ?? "").ToString();
+        version = root["v"] != null ? (int)root["v"] : 1;
         return root["years"] as JArray;
       }
       catch (Exception) { return null; }
+    }
+
+    private struct Stats { public double Min, Max, Mean; }
+
+    private static Stats StatsOf(JToken arrTok)
+    {
+      var st = new Stats { Min = double.NaN, Max = double.NaN, Mean = double.NaN };
+      var arr = arrTok as JArray;
+      if (arr == null) return st;
+      double sum = 0; int n = 0; double mn = double.MaxValue, mx = double.MinValue;
+      foreach (JToken t in arr)
+      {
+        double v = Val(t);
+        if (double.IsNaN(v)) continue;
+        sum += v; n++;
+        if (v < mn) mn = v;
+        if (v > mx) mx = v;
+      }
+      if (n > 0) { st.Min = mn; st.Max = mx; st.Mean = sum / n; }
+      return st;
     }
 
     private static JArray FetchHistory(WeatherLocation loc, out string date)
@@ -561,21 +584,33 @@ namespace WorldWeather
         {
           string url = string.Format(CultureInfo.InvariantCulture,
             "https://archive-api.open-meteo.com/v1/archive?latitude={0:0.####}&longitude={1:0.####}&start_date={2}&end_date={2}" +
-            "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&timezone=auto&wind_speed_unit=ms",
+            "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max" +
+            "&hourly=relative_humidity_2m,pressure_msl,wind_speed_10m&timezone=auto&wind_speed_unit=ms",
             loc.Latitude, loc.Longitude, d);
-          string body = Http.GetStringAsync(url).GetAwaiter().GetResult();
+          string body = GetStringWithRedirects(url);
           JObject root = JObject.Parse(body);
           JToken daily = root["daily"];
-          if (daily != null && daily["time"] != null && ((JArray)daily["time"]).Count > 0)
+          if (daily == null || daily["time"] == null || ((JArray)daily["time"]).Count == 0)
           {
-            entry["code"] = daily["weather_code"] != null ? daily["weather_code"][0] : null;
-            entry["tmax"] = daily["temperature_2m_max"] != null ? daily["temperature_2m_max"][0] : null;
-            entry["tmin"] = daily["temperature_2m_min"] != null ? daily["temperature_2m_min"][0] : null;
-            entry["precip"] = daily["precipitation_sum"] != null ? daily["precipitation_sum"][0] : null;
-            entry["wind"] = daily["wind_speed_10m_max"] != null ? daily["wind_speed_10m_max"][0] : null;
-            arr.Add(entry);
+            Log.Info("WorldWeather: history {0} empty", d);
+            continue;
           }
-          else Log.Info("WorldWeather: history {0} empty", d);
+          entry["code"] = daily["weather_code"] != null ? daily["weather_code"][0] : null;
+          entry["tmax"] = daily["temperature_2m_max"] != null ? daily["temperature_2m_max"][0] : null;
+          entry["tmin"] = daily["temperature_2m_min"] != null ? daily["temperature_2m_min"][0] : null;
+          entry["precip"] = daily["precipitation_sum"] != null ? daily["precipitation_sum"][0] : null;
+          entry["wind"] = daily["wind_speed_10m_max"] != null ? daily["wind_speed_10m_max"][0] : null;
+          JObject hourly = root["hourly"] as JObject;
+          if (hourly != null)
+          {
+            Stats h = StatsOf(hourly["relative_humidity_2m"]);
+            Stats p = StatsOf(hourly["pressure_msl"]);
+            Stats w = StatsOf(hourly["wind_speed_10m"]);
+            if (!double.IsNaN(h.Mean)) entry["humMean"] = h.Mean;
+            if (!double.IsNaN(p.Mean)) { entry["pMean"] = p.Mean; entry["pMax"] = p.Max; entry["pMin"] = p.Min; }
+            if (!double.IsNaN(w.Min)) entry["wMin"] = w.Min;
+          }
+          arr.Add(entry);
         }
         catch (Exception ex)
         {
@@ -596,16 +631,18 @@ namespace WorldWeather
     {
       JArray years = null;
       string date;
+      int ver;
       try
       {
-        years = LoadHistoryCache(out date);
-        if (years == null || date != DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
+        years = LoadHistoryCache(out date, out ver);
+        if (years == null || ver < HistoryCacheVersion || date != DateTime.Now.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
         {
           years = FetchHistory(loc, out date);
           try
           {
             Directory.CreateDirectory(ThumbsDir);
             var root = new JObject();
+            root["v"] = HistoryCacheVersion;
             root["date"] = date;
             root["years"] = years;
             File.WriteAllText(HistoryCacheFile, root.ToString());
@@ -628,6 +665,8 @@ namespace WorldWeather
       var labels = new List<string>();
       var maxArr = new List<double>();
       var minArr = new List<double>();
+      var humArr = new List<double>();
+      var presArr = new List<double>();
       for (int i = 0; i < 5; i++)
       {
         string p = "HistoryYear" + i.ToString(CultureInfo.InvariantCulture);
@@ -642,28 +681,29 @@ namespace WorldWeather
           double tmax = Val(e["tmax"]), tmin = Val(e["tmin"]);
           Set(p + "Year", year.ToString(CultureInfo.InvariantCulture));
           Set(p + "Date", d.ToString("dd.MM.", CultureInfo.InvariantCulture));
-          Set(p + "Day", d.ToString("ddd", CultureInfo.InvariantCulture));
+          Set(p + "Day", Lang.DayName(d));
           Set(p + "Condition", Wmo.Condition(code));
-          Set(p + "IconImage", i < n ? WeatherTags.IconPath(cfg.IconCollection, Wmo.Icon(code, true)) : "");
+          Set(p + "IconImage", WeatherTags.IconPath(cfg.IconCollection, Wmo.Icon(code, true)));
           Set(p + "MaxTemperature", WeatherTags.Temp(loc, tmax));
           Set(p + "MinTemperature", WeatherTags.Temp(loc, tmin));
           Set(p + "Precipitation", WeatherTags.Precip(loc, Val(e["precip"])));
           Set(p + "MaxWindSpeed", WeatherTags.Wind(loc, Val(e["wind"])));
-          Set(p + "MinWindSpeed", "");
-          Set(p + "MinPressure", "");
-          Set(p + "MaxPressure", "");
-          Set(p + "MinMaxPressure", "");
+          Set(p + "MinWindSpeed", WeatherTags.Wind(loc, Val(e["wMin"])));
+          Set(p + "MinPressure", WeatherTags.Pressure(loc, Val(e["pMin"])));
+          Set(p + "MaxPressure", WeatherTags.Pressure(loc, Val(e["pMax"])));
+          Set(p + "MinMaxPressure", WeatherTags.Pressure(loc, Val(e["pMean"])));
           labels.Add(year.ToString(CultureInfo.InvariantCulture));
           maxArr.Add(tmax); minArr.Add(tmin);
+          humArr.Add(Val(e["humMean"])); presArr.Add(Val(e["pMean"]));
           if (!double.IsNaN(tmax)) { sumMax += tmax; recMax = Math.Max(recMax, tmax); if (recMax == tmax) recMaxYear = year; }
           if (!double.IsNaN(tmin)) { sumMin += tmin; recMin = Math.Min(recMin, tmin); if (recMin == tmin) recMinYear = year; }
           cnt++;
         }
         else
         {
-          foreach (string s in new[] { "Year", "Date", "Day", "Condition", "IconImage", "MaxTemperature", "MinTemperature",
-                                       "Precipitation", "MaxWindSpeed", "MinWindSpeed", "MinPressure", "MaxPressure", "MinMaxPressure" })
-            Set(p + s, "");
+          foreach (string s2 in new[] { "Year", "Date", "Day", "Condition", "IconImage", "MaxTemperature", "MinTemperature",
+                                        "Precipitation", "MaxWindSpeed", "MinWindSpeed", "MinPressure", "MaxPressure", "MinMaxPressure" })
+            Set(p + s2, "");
         }
       }
       if (cnt > 0)
@@ -674,17 +714,23 @@ namespace WorldWeather
         Set("HistoryDayRecordMaxTemperatureYear", recMaxYear.ToString(CultureInfo.InvariantCulture));
         Set("HistoryDayRecordMinTemperature", WeatherTags.Temp(loc, recMin));
         Set("HistoryDayRecordMinTemperatureYear", recMinYear.ToString(CultureInfo.InvariantCulture));
-        Set("HistoryYearTemperatureChart", Charts.HistoryChart("chart-history.png", labels.ToArray(), maxArr.ToArray(), minArr.ToArray()));
+        Set("HistoryYearTemperatureChart", Charts.HistoryChart("chart-history.png", labels.ToArray(), maxArr.ToArray(), minArr.ToArray(), "°C"));
+        Set("HistoryYearHumidityChart", AnyValue(humArr) ? Charts.HistoryChart("chart-history-humidity.png", labels.ToArray(), humArr.ToArray(), "%") : "");
+        Set("HistoryYearPressureChart", AnyValue(presArr) ? Charts.HistoryChart("chart-history-pressure.png", labels.ToArray(), presArr.ToArray(), " hPa") : "");
       }
       else
       {
         foreach (string t in new[] { "HistoryDayAverageMaxTemperature", "HistoryDayAverageMinTemperature", "HistoryDayRecordMaxTemperature",
                                      "HistoryDayRecordMaxTemperatureYear", "HistoryDayRecordMinTemperature", "HistoryDayRecordMinTemperatureYear",
-                                     "HistoryYearTemperatureChart" })
+                                     "HistoryYearTemperatureChart", "HistoryYearHumidityChart", "HistoryYearPressureChart" })
           Set(t, "");
       }
-      Set("HistoryYearHumidityChart", "");
-      Set("HistoryYearPressureChart", "");
+    }
+
+    private static bool AnyValue(List<double> values)
+    {
+      foreach (double v in values) if (!double.IsNaN(v)) return true;
+      return false;
     }
 
     private static void PublishCharts(WeatherSnapshot snap, WeatherLocation loc)
@@ -697,6 +743,8 @@ namespace WorldWeather
 
     public static void Publish(WeatherSnapshot snap, WeatherLocation loc, WeatherConfig cfg)
     {
+      Lang.Init(cfg.Language);
+      Charts.Theme = cfg.ChartTheme;
       PublishTranslations();
       PublishLocation(snap, loc);
       PublishTodayExtras(snap, loc);
