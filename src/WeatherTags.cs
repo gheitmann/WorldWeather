@@ -199,8 +199,6 @@ namespace WorldWeather
       Set("Provider", "Open-Meteo");
       Set("ForecastProvider", "Open-Meteo");
       Set("RefreshTime", snap.RetrievedAt.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
-      Set("View", "Condition");
-      Set("ConditionView", "Normal");
 
       WeatherNow now = snap.Now;
       if (now != null)

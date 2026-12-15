@@ -23,6 +23,18 @@ namespace WorldWeather
     public PrecipitationUnit Precipitation = PrecipitationUnit.Millimeter;
   }
 
+  public class WeatherImageSlot
+  {
+    public string Url = "";
+    public string Description = "";
+  }
+
+  public class WeatherEvent
+  {
+    public string Date = "";        // "dd.MM." (jahrunabhaengig)
+    public string Description = "";
+  }
+
   /// <summary>Konfiguration (%Config%\WorldWeather.xml) des World-Weather-Neubaus.</summary>
   public class WeatherConfig
   {
@@ -31,6 +43,14 @@ namespace WorldWeather
     public string IconCollection = "Default";
     public List<WeatherLocation> Locations = new List<WeatherLocation>();
     public int ActiveLocation = 0;
+    // Phase 2/3
+    public List<WeatherImageSlot> Images = new List<WeatherImageSlot>();
+    public List<string> Feeds = new List<string>();
+    public List<WeatherEvent> Events = new List<WeatherEvent>();
+    public string PictureOfDayUrl = "";
+    public string SatelliteUrl = "";
+    public string StarrySkyUrl = "";
+    public string StarrySkyDescription = "";
 
     public static string FileName
     {
@@ -62,6 +82,11 @@ namespace WorldWeather
         cfg.RefreshMinutes = ReadInt(root, "RefreshMinutes", 30, 1, 1440);
         cfg.ActiveLocation = ReadInt(root, "ActiveLocation", 0, 0, 1000);
         cfg.IconCollection = ReadString(root, "IconCollection", "Default");
+        cfg.PictureOfDayUrl = ReadString(root, "PictureOfDayUrl", "");
+        cfg.SatelliteUrl = ReadString(root, "SatelliteUrl", "");
+        cfg.StarrySkyUrl = ReadString(root, "StarrySkyUrl", "");
+        cfg.StarrySkyDescription = ReadString(root, "StarrySkyDescription", "");
+
         XmlNodeList nodes = root.SelectNodes("Locations/Location");
         if (nodes != null)
         {
@@ -80,6 +105,46 @@ namespace WorldWeather
             loc.Pressure = ParseEnum(el.GetAttribute("Pressure"), PressureUnit.Hpa);
             loc.Precipitation = ParseEnum(el.GetAttribute("Precipitation"), PrecipitationUnit.Millimeter);
             if (!string.IsNullOrEmpty(loc.Name)) cfg.Locations.Add(loc);
+          }
+        }
+
+        nodes = root.SelectNodes("Images/Image");
+        if (nodes != null)
+        {
+          foreach (XmlNode n in nodes)
+          {
+            var el = n as XmlElement;
+            if (el == null) continue;
+            var slot = new WeatherImageSlot();
+            slot.Url = el.GetAttribute("Url");
+            slot.Description = el.GetAttribute("Description");
+            if (!string.IsNullOrEmpty(slot.Url) && cfg.Images.Count < 11) cfg.Images.Add(slot);
+          }
+        }
+
+        nodes = root.SelectNodes("Feeds/Feed");
+        if (nodes != null)
+        {
+          foreach (XmlNode n in nodes)
+          {
+            var el = n as XmlElement;
+            if (el == null) continue;
+            string url = el.GetAttribute("Url");
+            if (!string.IsNullOrEmpty(url) && cfg.Feeds.Count < 3) cfg.Feeds.Add(url);
+          }
+        }
+
+        nodes = root.SelectNodes("Events/Event");
+        if (nodes != null)
+        {
+          foreach (XmlNode n in nodes)
+          {
+            var el = n as XmlElement;
+            if (el == null) continue;
+            var ev = new WeatherEvent();
+            ev.Date = el.GetAttribute("Date");
+            ev.Description = el.GetAttribute("Description");
+            if (!string.IsNullOrEmpty(ev.Date) && cfg.Events.Count < 5) cfg.Events.Add(ev);
           }
         }
       }
@@ -102,6 +167,10 @@ namespace WorldWeather
         root.SetAttribute("RefreshMinutes", RefreshMinutes.ToString(CultureInfo.InvariantCulture));
         root.SetAttribute("ActiveLocation", ActiveLocation.ToString(CultureInfo.InvariantCulture));
         root.SetAttribute("IconCollection", string.IsNullOrEmpty(IconCollection) ? "Default" : IconCollection);
+        root.SetAttribute("PictureOfDayUrl", PictureOfDayUrl ?? "");
+        root.SetAttribute("SatelliteUrl", SatelliteUrl ?? "");
+        root.SetAttribute("StarrySkyUrl", StarrySkyUrl ?? "");
+        root.SetAttribute("StarrySkyDescription", StarrySkyDescription ?? "");
         XmlElement locs = doc.CreateElement("Locations");
         root.AppendChild(locs);
         foreach (WeatherLocation loc in Locations)
@@ -116,6 +185,35 @@ namespace WorldWeather
           el.SetAttribute("Pressure", loc.Pressure.ToString());
           el.SetAttribute("Precipitation", loc.Precipitation.ToString());
           locs.AppendChild(el);
+        }
+        XmlElement imgs = doc.CreateElement("Images");
+        root.AppendChild(imgs);
+        foreach (WeatherImageSlot slot in Images)
+        {
+          if (string.IsNullOrEmpty(slot.Url)) continue;
+          XmlElement el = doc.CreateElement("Image");
+          el.SetAttribute("Url", slot.Url);
+          el.SetAttribute("Description", slot.Description ?? "");
+          imgs.AppendChild(el);
+        }
+        XmlElement feeds = doc.CreateElement("Feeds");
+        root.AppendChild(feeds);
+        foreach (string u in Feeds)
+        {
+          if (string.IsNullOrEmpty(u)) continue;
+          XmlElement el = doc.CreateElement("Feed");
+          el.SetAttribute("Url", u);
+          feeds.AppendChild(el);
+        }
+        XmlElement events = doc.CreateElement("Events");
+        root.AppendChild(events);
+        foreach (WeatherEvent ev in Events)
+        {
+          if (string.IsNullOrEmpty(ev.Date)) continue;
+          XmlElement el = doc.CreateElement("Event");
+          el.SetAttribute("Date", ev.Date);
+          el.SetAttribute("Description", ev.Description ?? "");
+          events.AppendChild(el);
         }
         doc.Save(FileName);
       }

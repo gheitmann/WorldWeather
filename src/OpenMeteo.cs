@@ -37,6 +37,7 @@ namespace WorldWeather
     public double Pressure = double.NaN;
     public double WindSpeed = double.NaN;
     public int WindDirection = -1;
+    public double Visibility = double.NaN;
   }
 
   public class DayItem
@@ -49,6 +50,8 @@ namespace WorldWeather
     public string Sunset = "";
     public double PrecipitationSum = double.NaN;
     public double UvIndexMax = double.NaN;
+    public double DaylightSeconds = double.NaN;
+    public double SunshineSeconds = double.NaN;
   }
 
   public class WeatherSnapshot
@@ -58,6 +61,8 @@ namespace WorldWeather
     public List<DayItem> Days = new List<DayItem>();
     public string TimeZone = "";
     public DateTime RetrievedAt = DateTime.Now;
+    public double VisibilityNow = double.NaN;
+    public int UtcOffsetSeconds = 0;
   }
 
   /// <summary>Open-Meteo-Provider (kostenlos, ohne API-Key): https://open-meteo.com/</summary>
@@ -79,8 +84,8 @@ namespace WorldWeather
       return string.Format(CultureInfo.InvariantCulture,
         "https://api.open-meteo.com/v1/forecast?latitude={0:0.####}&longitude={1:0.####}" +
         "&current=temperature_2m,relative_humidity_2m,apparent_temperature,dew_point_2m,is_day,precipitation,weather_code,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m" +
-        "&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m" +
-        "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum,uv_index_max" +
+        "&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,visibility" +
+        "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum,uv_index_max,daylight_duration,sunshine_duration" +
         "&timezone={2}&forecast_days=7&wind_speed_unit=ms&temperature_unit=celsius&precipitation_unit=mm",
         loc.Latitude, loc.Longitude, Uri.EscapeDataString(tz));
     }
@@ -118,6 +123,7 @@ namespace WorldWeather
       var root = JObject.Parse(json);
       var snap = new WeatherSnapshot();
       snap.TimeZone = (root["timezone"] ?? "").ToString();
+      snap.UtcOffsetSeconds = ToInt(root["utc_offset_seconds"], 0);
       snap.RetrievedAt = DateTime.Now;
 
       JToken cur = root["current"];
@@ -168,7 +174,9 @@ namespace WorldWeather
             h.Pressure = ToDouble(hourly["pressure_msl"][i]);
             h.WindSpeed = ToDouble(hourly["wind_speed_10m"][i]);
             h.WindDirection = ToInt(hourly["wind_direction_10m"][i], -1);
+            h.Visibility = hourly["visibility"] != null ? ToDouble(hourly["visibility"][i]) : double.NaN;
             snap.Hours.Add(h);
+            if (snap.Hours.Count == 1) snap.VisibilityNow = h.Visibility;
           }
         }
       }
@@ -190,6 +198,8 @@ namespace WorldWeather
             d.Sunset = daily["sunset"] != null ? daily["sunset"][i].ToString() : "";
             d.PrecipitationSum = ToDouble(daily["precipitation_sum"][i]);
             d.UvIndexMax = ToDouble(daily["uv_index_max"][i]);
+            d.DaylightSeconds = daily["daylight_duration"] != null ? ToDouble(daily["daylight_duration"][i]) : double.NaN;
+            d.SunshineSeconds = daily["sunshine_duration"] != null ? ToDouble(daily["sunshine_duration"][i]) : double.NaN;
             snap.Days.Add(d);
           }
         }

@@ -18,6 +18,10 @@ namespace WorldWeather
     private System.Threading.Timer _timer;
     private int _busy;
     private WeatherConfig _cfg = new WeatherConfig();
+    private int _viewIndex;
+    private int _conditionViewIndex;
+    private static readonly string[] Views = { "Condition", "Image", "Astronomy", "Calendar", "History" };
+    private static readonly string[] ConditionViews = { "Normal", "Graphic", "Hour", "History" };
     private DateTime _nextRefresh = DateTime.MinValue;
 
     public override int GetID
@@ -32,6 +36,8 @@ namespace WorldWeather
       Log.Info("WorldWeather: Init (window 7977, skin loaded={0}, locations={1}, enabled={2}, active={3})",
                ok, _cfg.Locations.Count, _cfg.Enabled, _cfg.ActiveLocation);
       _nextRefresh = DateTime.MinValue;
+      GUIPropertyManager.SetProperty("#WorldWeather.View", Views[_viewIndex]);
+      GUIPropertyManager.SetProperty("#WorldWeather.ConditionView", ConditionViews[_conditionViewIndex]);
       _timer = new System.Threading.Timer(Tick, null, 2000, 30000);
       return ok;
     }
@@ -47,6 +53,39 @@ namespace WorldWeather
     {
       base.OnPageLoad();
       _nextRefresh = DateTime.MinValue;
+      GUIPropertyManager.SetProperty("#WorldWeather.View", Views[_viewIndex]);
+      GUIPropertyManager.SetProperty("#WorldWeather.ConditionView", ConditionViews[_conditionViewIndex]);
+    }
+
+    public override void OnAction(MediaPortal.GUI.Library.Action action)
+    {
+      if (action != null)
+      {
+        switch (action.wID)
+        {
+          case MediaPortal.GUI.Library.Action.ActionType.ACTION_MOVE_LEFT:
+            _viewIndex = (_viewIndex + Views.Length - 1) % Views.Length;
+            GUIPropertyManager.SetProperty("#WorldWeather.View", Views[_viewIndex]);
+            Log.Info("WorldWeather: view -> {0}", Views[_viewIndex]);
+            return;
+          case MediaPortal.GUI.Library.Action.ActionType.ACTION_MOVE_RIGHT:
+            _viewIndex = (_viewIndex + 1) % Views.Length;
+            GUIPropertyManager.SetProperty("#WorldWeather.View", Views[_viewIndex]);
+            Log.Info("WorldWeather: view -> {0}", Views[_viewIndex]);
+            return;
+          case MediaPortal.GUI.Library.Action.ActionType.ACTION_MOVE_UP:
+            _conditionViewIndex = (_conditionViewIndex + ConditionViews.Length - 1) % ConditionViews.Length;
+            GUIPropertyManager.SetProperty("#WorldWeather.ConditionView", ConditionViews[_conditionViewIndex]);
+            Log.Info("WorldWeather: condition view -> {0}", ConditionViews[_conditionViewIndex]);
+            return;
+          case MediaPortal.GUI.Library.Action.ActionType.ACTION_MOVE_DOWN:
+            _conditionViewIndex = (_conditionViewIndex + 1) % ConditionViews.Length;
+            GUIPropertyManager.SetProperty("#WorldWeather.ConditionView", ConditionViews[_conditionViewIndex]);
+            Log.Info("WorldWeather: condition view -> {0}", ConditionViews[_conditionViewIndex]);
+            return;
+        }
+      }
+      base.OnAction(action);
     }
 
     private void Tick(object state)
@@ -58,6 +97,12 @@ namespace WorldWeather
       }
       catch (Exception ex) { Log.Error("WorldWeather: Tick error: {0}", ex.Message); }
       finally { Interlocked.Exchange(ref _busy, 0); }
+    }
+
+    private static string Get(string tag)
+    {
+      try { return GUIPropertyManager.GetProperty("#WorldWeather." + tag) ?? ""; }
+      catch (Exception) { return ""; }
     }
 
     private void Refresh()
@@ -81,6 +126,14 @@ namespace WorldWeather
         Log.Info("WorldWeather: fetching weather for {0} ({1}, {2}) from Open-Meteo", loc.Name, loc.Latitude, loc.Longitude);
         WeatherSnapshot snap = OpenMeteo.Fetch(loc);
         WeatherTags.Publish(snap, loc, _cfg);
+        WeatherExtras.Publish(snap, loc, _cfg);
+        Log.Info("WorldWeather: extras: week={0} zodiac={1} moon={2} sunrise={3} sunset={4} dewpoint={5} uv={6} visibility={7} dayChart={8} hourChart={9} historyYears={10} historyChart={11} feed0={12} feed0text={13} img0={14} geoClock={15} calendarSpring={16}",
+                 Get("CalendarWeek"), Get("TodayZodiac"), Get("LocationMoonPhase"), Get("LocationSunriseTime"), Get("LocationSunsetTime"),
+                 Get("TodayDewPoint"), Get("TodayUVIndex"), Get("TodayVisibility"),
+                 !string.IsNullOrEmpty(Get("ForecastDayTemperatureChart")), !string.IsNullOrEmpty(Get("ForecastHourTemperatureChart")),
+                 Get("HistoryYearCount"), !string.IsNullOrEmpty(Get("HistoryYearTemperatureChart")),
+                 Get("Feed0Description"), Get("Feed0Text").Length > 40 ? Get("Feed0Text").Substring(0, 40) + "..." : Get("Feed0Text"),
+                 Get("ImageWeather0Enabled"), Get("ImageGeoClock"), Get("CalendarSpringSeason"));
         WeatherNow now = snap.Now;
         Log.Info("WorldWeather: published {0}: {1}, {2}, wind {3}, pressure {4}, humidity {5}, icon {6}; hours={7} days={8}",
                  loc.Name,
