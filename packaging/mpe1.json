@@ -1,0 +1,152 @@
+{
+  "name": "WorldWeather",
+  "id": "3f8c2d1e-7a4b-4c9e-8d2f-1b5a6c7d8e9f",
+  "version": [
+    1,
+    3,
+    2,
+    999
+  ],
+  "author": "gheitmann",
+  "homepage": "https://github.com/gheitmann/WorldWeather",
+  "forum_page": "https://github.com/gheitmann/WorldWeather",
+  "description": "World Weather plugin for MediaPortal 1.39.",
+  "release_date": "2026-12-23T00:00:00",
+  "files": [
+    {
+      "local": "packaging/payload/{d9e57ddb-2702-5cb8-a0ae-bcf2e25f2a64}-WorldWeather.dll",
+      "dest": "%Plugins%\\Windows\\WorldWeather.dll",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/aMPed/WorldWeather.xml",
+      "dest": "%Skin%\\aMPed\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Apollo/WorldWeather.xml",
+      "dest": "%Skin%\\Apollo\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Ares/WorldWeather.xml",
+      "dest": "%Skin%\\Ares\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Athena/WorldWeather.xml",
+      "dest": "%Skin%\\Athena\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Avallanche/WorldWeather.xml",
+      "dest": "%Skin%\\Avallanche\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Avalon/WorldWeather.xml",
+      "dest": "%Skin%\\Avalon\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Backdrop/WorldWeather.xml",
+      "dest": "%Skin%\\Backdrop\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Black & White 1080/WorldWeather.xml",
+      "dest": "%Skin%\\Black & White 1080\\WorldWeather.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Black Glass/WorldWeather.xml",
+      "dest": "%Skin%\\Black Glass\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/CLR/WorldWeather.xml",
+      "dest": "%Skin%\\CLR\\WorldWeather.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/DefaultWideHD/WorldWeather.xml",
+      "dest": "%Skin%\\DefaultWideHD\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Fidelity 1.4/WorldWeather.xml",
+      "dest": "%Skin%\\Fidelity 1.4\\WorldWeather.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Frames/WorldWeather.xml",
+      "dest": "%Skin%\\Frames\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/LCARS/WorldWeather.xml",
+      "dest": "%Skin%\\LCARS\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Maya/WorldWeather.xml",
+      "dest": "%Skin%\\Maya\\WorldWeather.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/MayaHD/WorldWeather.xml",
+      "dest": "%Skin%\\MayaHD\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/mustayaluca/WorldWeather.xml",
+      "dest": "%Skin%\\mustayaluca\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080 XMAS 2026/WorldWeather.xml",
+      "dest": "%Skin%\\PureVisionHD 1080 XMAS 2026\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080/WorldWeather.xml",
+      "dest": "%Skin%\\PureVisionHD 1080\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Reflex/WorldWeather.xml",
+      "dest": "%Skin%\\Reflex\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/StreamedMP/WorldWeather.xml",
+      "dest": "%Skin%\\StreamedMP\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Titan/WorldWeather.xml",
+      "dest": "%Skin%\\Titan\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/TITANIUS/WorldWeather.xml",
+      "dest": "%Skin%\\TITANIUS\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Xface/WorldWeather.xml",
+      "dest": "%Skin%\\Xface\\WorldWeather.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/XFactor/WorldWeather.xml",
+      "dest": "%Skin%\\XFactor\\WorldWeather.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Xtreme/WorldWeather.xml",
+      "dest": "%Skin%\\Xtreme\\WorldWeather.xml",
+      "update": "NeverOverwrite"
+    }
+  ]
+}
