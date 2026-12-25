@@ -6,16 +6,19 @@ of the original — window ID **7977**, the `WorldWeather*.xml` skin files of th
 MediaPortal skins, and the `#WorldWeather.*` skin properties — and uses
 **Open-Meteo** (free, no API key, no expiring subscription) as weather source.
 
-Status: **1.3.1.999 — hourly trend icons completed, every `#WorldWeather.*` property of the existing
-skin XML files is filled.** Not a single line of the original obfuscated binaries was used.
+Status: **1.3.3.0 — package cleanup: the MPE1 ships only the plugin DLL; the
+maintained MediaPortal 1.39 skins own their `WorldWeather.xml` layouts.** Not a
+single line of the original obfuscated binaries was used.
 
 ## Version and package
 
 | Item | Value |
 |---|---|
-| Version | **1.3.1.999** |
-| Package | `dist/WorldWeather-1.3.1.999-MP139.mpe1` — 2 entries (DLL + manifest), 40.353 B, SHA-256 `d090e87c7d2cfb2dac912ed0663f53a2d0802692e7db565bb6aab6f8da2a1808` |
+| Version | **1.3.3.0** |
+| Package | `dist/WorldWeather-1.3.3.0-MP139.mpe1` — 1 payload entry (DLL) + manifest, 39.662 B, SHA-256 `72107d020244097fe41afd01dd218fca0d6675384284ed685052d65fab36a4d7` |
+| Portable ZIP | `dist/WorldWeather-1.3.3.0-MP139-AnyCPU.zip` — plugin DLL, README and licence, no `Skins/` folder |
 | Plugin | `%Plugins%\Windows\WorldWeather.dll` — AnyCPU, 93.696 B, .NET Framework 4.7.2 |
+| Skin layouts | maintained by the skin projects (Titan, DefaultWideHD and the other 1.39 skins); no `%Skin%` files in the package |
 | Dependency | none (uses the `Newtonsoft.Json.dll` shipped with MediaPortal 1.39) |
 
 ## Features
