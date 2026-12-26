@@ -124,3 +124,15 @@ Origin: see `NOTICE.md`; the evaluated skin tag inventory is in
 | x86 client, Provider=Open-Meteo (de, light) | `published Berlin (Open-Meteo): 8°C, Leichter Regen, wind 9 km/h, pressure 1022 hPa, humidity 97%, icon 11; hours=16 days=7` |
 
 Not verified: a live OpenWeatherMap response (no valid API key available). History/astronomy/charts keep using Open-Meteo/own calculations; OpenWeatherMap daily days beyond today have no sunrise/sunset and no UV.
+
+<!-- final-verification-screenshots -->
+## Screenshots
+
+Curated screenshots from the MediaPortal 1.39 end-to-end verification (WorldWeather, x64, seeded test data):
+
+| Skin | View | Screenshot |
+| --- | --- | --- |
+| Apollo | Main window | ![WorldWeather – Apollo – Main window](docs/screenshots/x64-Apollo-main-01.png) |
+| Apollo | Interaction state | ![WorldWeather – Apollo – Interaction state](docs/screenshots/x64-Apollo-interact-02.png) |
+| Ares | Main window | ![WorldWeather – Ares – Main window](docs/screenshots/x64-Ares-main-01.png) |
+| Ares | Interaction state | ![WorldWeather – Ares – Interaction state](docs/screenshots/x64-Ares-interact-02.png) |
