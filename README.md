@@ -1,5 +1,13 @@
 # World Weather (SharpDX) for MediaPortal 1.39
 
+## Original project
+
+- Original repository: https://www.team-mediaportal.com/extensions/plugins/weather/world-weather
+- Original author(s): Alexander Gola (Micropolis)
+- Licence: The original source was never published; all rights in the original work remain with the author. This clean-room successor is licensed as stated in LICENSE.
+- This repository is an unofficial MediaPortal 1.39 port maintained by the
+  Mediaportal-Plugin-Team. All credit for the original work remains with its authors.
+
 Clean-room successor of the closed-source MediaPortal plugin **World Weather**
 (Micropolis) for MediaPortal 1.39 (x86 + x64). It keeps the public skin contract
 of the original — window ID **7977**, the `WorldWeather*.xml` skin files of the
