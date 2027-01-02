@@ -61,6 +61,18 @@ namespace WorldWeather
       get { return Config.GetFile(Config.Dir.Config, "WorldWeather.xml"); }
     }
 
+    /// <summary>Accepts "auto", "UTC"/"GMT" or a time zone name like "Europe/Berlin".</summary>
+    public static bool IsValidTimeZone(string tz)
+    {
+      if (string.IsNullOrEmpty(tz)) return false;
+      tz = tz.Trim();
+      if (tz.Equals("auto", StringComparison.OrdinalIgnoreCase)) return true;
+      if (tz.Equals("UTC", StringComparison.OrdinalIgnoreCase)) return true;
+      if (tz.Equals("GMT", StringComparison.OrdinalIgnoreCase)) return true;
+      if (tz.IndexOfAny(new[] { ' ', ',', ';', '\t' }) >= 0) return false;
+      return System.Text.RegularExpressions.Regex.IsMatch(tz, @"^[A-Za-z_]+(/[A-Za-z0-9_+\-]+){1,2}$");
+    }
+
     public WeatherLocation Active
     {
       get

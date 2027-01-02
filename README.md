@@ -14,18 +14,20 @@ of the original — window ID **7977**, the `WorldWeather*.xml` skin files of th
 MediaPortal skins, and the `#WorldWeather.*` skin properties — and uses
 **Open-Meteo** (free, no API key, no expiring subscription) as weather source.
 
-Status: **1.3.3.0 — package cleanup: the MPE1 ships only the plugin DLL; the
-maintained MediaPortal 1.39 skins own their `WorldWeather.xml` layouts.** Not a
-single line of the original obfuscated binaries was used.
+Status: **1.3.4.0 — the Save/Close buttons of the configuration dialogue were
+hidden behind the tab control; they now sit below it. The dialogue validates
+latitude/longitude ranges and the time zone, and Open-Meteo falls back to
+`timezone=auto` when the configured zone is unknown.** Not a single line of the
+original obfuscated binaries was used.
 
 ## Version and package
 
 | Item | Value |
 |---|---|
-| Version | **1.3.3.0** |
-| Package | `dist/WorldWeather-1.3.3.0-MP139.mpe1` — 1 payload entry (DLL) + manifest, 39.662 B, SHA-256 `72107d020244097fe41afd01dd218fca0d6675384284ed685052d65fab36a4d7` |
-| Portable ZIP | `dist/WorldWeather-1.3.3.0-MP139-AnyCPU.zip` — plugin DLL, README and licence, no `Skins/` folder |
-| Plugin | `%Plugins%\Windows\WorldWeather.dll` — AnyCPU, 93.696 B, .NET Framework 4.7.2 |
+| Version | **1.3.4.0** |
+| Package | `dist/WorldWeather-1.3.4.0-MP139.mpe1` — 1 payload entry (DLL) + manifest, 40.315 B, SHA-256 `b1d05357ac79cb66e6ccf48bf1657064a33eca708916aaeac815583a4e964519` |
+| Portable ZIP | `dist/WorldWeather-1.3.4.0-MP139-AnyCPU.zip` — plugin DLL, README and licence, no `Skins/` folder |
+| Plugin | `%Plugins%\Windows\WorldWeather.dll` — AnyCPU, 95.232 B, .NET Framework 4.7.2 |
 | Skin layouts | maintained by the skin projects (Titan, DefaultWideHD and the other 1.39 skins); no `%Skin%` files in the package |
 | Dependency | none (uses the `Newtonsoft.Json.dll` shipped with MediaPortal 1.39) |
 
@@ -87,7 +89,7 @@ Edited in *MediaPortal Configuration > Plugins > World Weather* (tabs
 | Field | Meaning |
 |---|---|
 | Enable weather updates, Refresh interval | master switch, minutes (1–1440, default 30) |
-| Location name / Latitude / Longitude / Time zone | WGS84 decimal degrees, IANA zone or `auto` |
+| Location name / Latitude / Longitude / Time zone | WGS84 decimal degrees (-90..90 / -180..180), IANA zone (e.g. `Europe/Berlin`) or `auto`; an invalid zone name, comma or space is rejected on Save |
 | Wind unit / Pressure unit | Kmh, Ms, Mph, Kts / Hpa, Mmhg |
 | Weather provider / API key | Open-Meteo, OpenWeatherMap / OpenWeatherMap key |
 | Chart theme / Language | dark, light / auto, en, de |
@@ -119,6 +121,22 @@ generated on refresh and need a writable Thumbs folder.
 
 Origin: see `NOTICE.md`; the evaluated skin tag inventory is in
 `docs/WORLDWEATHER-TAGS.md` and `docs/skin-tags.txt`.
+
+## 1.3.4.0 — configuration dialogue and time zone fallback
+
+Reported in the forum: after installing 1.3.3.0 no weather appeared and the
+configuration dialogue had no visible Save button (entered values were lost).
+
+| Check | Result |
+|---|---|
+| Cause | `SetupForm` placed the Save/Close buttons at y=486 and the status line at y=492 inside the tab control (top 8, height 520); controls added after the tab control sit behind it, so the buttons were covered and unclickable while coordinates/time zone stayed unsaved. Without a saved location the plugin publishes no properties, so skins show the raw `#WorldWeather.*` tokens. |
+| Fix | Tab control height 462; Save/Close at y=478 and status line at y=476, plus `BringToFront`. |
+| Validation | Save rejects latitude outside -90..90 and longitude outside -180..180; time zone must be `auto`, `UTC`, `GMT` or `Area/Location` (no comma/space), otherwise a message box appears instead of saving. |
+| Provider fallback | `OpenMeteo.BuildUrl` substitutes `auto` for syntactically invalid zones; `OpenMeteo.Fetch` retries once with `timezone=auto` when Open-Meteo rejects the configured zone, and the plugin logs `invalid time zone '…', using auto`. |
+| Probe (x64, `Probe.exe` against the built DLL) | z-order reference: button inside TabControl bounds, added later → `hit=TabControl`. New dialogue: `button 'Save' bounds={X=376,Y=478,Width=100,Height=23} overlapsTab=False hitIsButton=True`, `'Close'` likewise, status label inside client area (`form 620x580`, client 614x551). |
+| Probe (`IsValidTimeZone`) | `auto`/`AUTO`/`UTC`/`Europe/Berlin`/`America/Argentina/Buenos_Aires` → True; `Europe/Passau, auto` and empty → False; `Europe/Passau` passes the syntax check. |
+| Live fetch (2027-01-02) | Passau 48.5667/13.4319: `Europe/Passau, auto` → `timezone=auto` in the URL and snapshot OK; `Europe/Berlin` → `timezone=Europe%2FBerlin`; unknown zone `Europe/Passau` → HTTP 400, retried with `auto`, snapshot OK (3.8 °C, time zone Europe/Berlin). |
+| Package | `WorldWeather-1.3.4.0-MP139.mpe1`: DLL 95.232 B + manifest with Welcome/Install sections, 40.315 B, SHA-256 `b1d05357…6519`; manifest version 1.3.4.0, release date 2027-01-02. |
 
 ## 1.3.0.999 — OpenWeatherMap provider
 

@@ -4,14 +4,14 @@
   "version": [
     1,
     3,
-    3,
+    4,
     0
   ],
   "author": "gheitmann",
   "homepage": "https://github.com/gheitmann/WorldWeather",
   "forum_page": "https://github.com/gheitmann/WorldWeather",
   "description": "World Weather plugin for MediaPortal 1.39.",
-  "release_date": "2026-12-25T00:00:00",
+  "release_date": "2027-01-02T00:00:00",
   "files": [
     {
       "local": "packaging/payload/{d9e57ddb-2702-5cb8-a0ae-bcf2e25f2a64}-WorldWeather.dll",

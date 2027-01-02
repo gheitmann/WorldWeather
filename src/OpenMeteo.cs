@@ -80,7 +80,8 @@ namespace WorldWeather
 
     public static string BuildUrl(WeatherLocation loc)
     {
-      string tz = string.IsNullOrEmpty(loc.TimeZone) ? "auto" : loc.TimeZone;
+      string tz = string.IsNullOrEmpty(loc.TimeZone) ? "auto" : loc.TimeZone.Trim();
+      if (!WeatherConfig.IsValidTimeZone(tz)) tz = "auto";
       return string.Format(CultureInfo.InvariantCulture,
         "https://api.open-meteo.com/v1/forecast?latitude={0:0.####}&longitude={1:0.####}" +
         "&current=temperature_2m,relative_humidity_2m,apparent_temperature,dew_point_2m,is_day,precipitation,weather_code,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m" +
@@ -93,8 +94,24 @@ namespace WorldWeather
     public static WeatherSnapshot Fetch(WeatherLocation loc)
     {
       string url = BuildUrl(loc);
-      string body = Http.GetStringAsync(url).GetAwaiter().GetResult();
-      return Parse(body);
+      try
+      {
+        string body = Http.GetStringAsync(url).GetAwaiter().GetResult();
+        return Parse(body);
+      }
+      catch (Exception)
+      {
+        // Unknown time zone names make Open-Meteo answer with HTTP 400; retry once with "auto".
+        if (string.IsNullOrEmpty(loc.TimeZone) || string.Equals(loc.TimeZone.Trim(), "auto", StringComparison.OrdinalIgnoreCase))
+          throw;
+        var fallback = new WeatherLocation();
+        fallback.Name = loc.Name;
+        fallback.Latitude = loc.Latitude;
+        fallback.Longitude = loc.Longitude;
+        fallback.TimeZone = "auto";
+        string body = Http.GetStringAsync(BuildUrl(fallback)).GetAwaiter().GetResult();
+        return Parse(body);
+      }
     }
 
     private static double ToDouble(JToken t)

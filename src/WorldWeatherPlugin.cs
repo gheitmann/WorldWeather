@@ -125,6 +125,8 @@ namespace WorldWeather
       }
       try
       {
+        if (!WeatherConfig.IsValidTimeZone(loc.TimeZone))
+          Log.Warn("WorldWeather: invalid time zone '{0}', using auto", loc.TimeZone);
         Log.Info("WorldWeather: fetching weather for {0} ({1}, {2}) from {3}", loc.Name, loc.Latitude, loc.Longitude, _cfg.Provider);
         WeatherSnapshot snap = WeatherProvider.Fetch(_cfg, loc);
         WeatherTags.Publish(snap, loc, _cfg);
