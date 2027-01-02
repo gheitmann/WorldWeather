@@ -68,7 +68,7 @@ namespace WorldWeather
       _name = AddRow(tabWeather, "Location name:", ref y);
       _lat = AddRow(tabWeather, "Latitude:", ref y);
       _lon = AddRow(tabWeather, "Longitude:", ref y);
-      _tz = AddRow(tabWeather, "Time zone (e.g. Europe/Berlin, auto):", ref y);
+      _tz = AddRow(tabWeather, "Time zone (e.g. Europe/Berlin or auto):", ref y);
 
       AddComboRow(tabWeather, "Wind unit:", ref y, new[] { "Kmh", "Ms", "Mph", "Kts" }, out _wind);
       AddComboRow(tabWeather, "Pressure unit:", ref y, new[] { "Hpa", "Mmhg" }, out _pressure);

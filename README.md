@@ -14,20 +14,19 @@ of the original — window ID **7977**, the `WorldWeather*.xml` skin files of th
 MediaPortal skins, and the `#WorldWeather.*` skin properties — and uses
 **Open-Meteo** (free, no API key, no expiring subscription) as weather source.
 
-Status: **1.3.4.0 — the Save/Close buttons of the configuration dialogue were
-hidden behind the tab control; they now sit below it. The dialogue validates
-latitude/longitude ranges and the time zone, and Open-Meteo falls back to
-`timezone=auto` when the configured zone is unknown.** Not a single line of the
-original obfuscated binaries was used.
+Status: **1.3.5.0 — the plugin ships its own configuration icon (globe with sun
+and cloud, plus a greyed disabled variant), and the time zone label of the
+configuration dialogue now reads `Time zone (e.g. Europe/Berlin or auto):`.**
+Not a single line of the original obfuscated binaries was used.
 
 ## Version and package
 
 | Item | Value |
 |---|---|
-| Version | **1.3.4.0** |
-| Package | `dist/WorldWeather-1.3.4.0-MP139.mpe1` — 1 payload entry (DLL) + manifest, 40.315 B, SHA-256 `b1d05357ac79cb66e6ccf48bf1657064a33eca708916aaeac815583a4e964519` |
-| Portable ZIP | `dist/WorldWeather-1.3.4.0-MP139-AnyCPU.zip` — plugin DLL, README and licence, no `Skins/` folder |
-| Plugin | `%Plugins%\Windows\WorldWeather.dll` — AnyCPU, 95.232 B, .NET Framework 4.7.2 |
+| Version | **1.3.5.0** |
+| Package | `dist/WorldWeather-1.3.5.0-MP139.mpe1` — 1 payload entry (DLL) + manifest, 64.879 B, SHA-256 `4b3626aba811a2152372249be50ae47f73f13c637f86cb251e4818d7a796c1ce` |
+| Portable ZIP | `dist/WorldWeather-1.3.5.0-MP139-AnyCPU.zip` — plugin DLL, README and licence, no `Skins/` folder |
+| Plugin | `%Plugins%\Windows\WorldWeather.dll` — AnyCPU, 119.296 B, .NET Framework 4.7.2 |
 | Skin layouts | maintained by the skin projects (Titan, DefaultWideHD and the other 1.39 skins); no `%Skin%` files in the package |
 | Dependency | none (uses the `Newtonsoft.Json.dll` shipped with MediaPortal 1.39) |
 
@@ -121,6 +120,19 @@ generated on refresh and need a writable Thumbs folder.
 
 Origin: see `NOTICE.md`; the evaluated skin tag inventory is in
 `docs/WORLDWEATHER-TAGS.md` and `docs/skin-tags.txt`.
+
+## 1.3.5.0 — plugin icons and time zone label
+
+Requested in the forum: pick icon 3 of the three drafts and word the time zone
+label with `or auto`.
+
+| Check | Result |
+|---|---|
+| Plugin icons | `[PluginIcons("WorldWeather.PluginIcon.png", "WorldWeather.PluginIconDisabled.png")]` on `WorldWeatherPlugin`; both icons are embedded resources (`Resources\PluginIcon.png` = draft 3, globe with sun and cloud, 100x100 ARGB; disabled variant = same alpha, desaturated). |
+| Time zone label | `SetupForm`: `Time zone (e.g. Europe/Berlin or auto):` (label unchanged in width 160, x=12, y=190). |
+| Probe (reflection against the built DLL 1.3.5.0) | `MediaPortal.Configuration.PluginIconsAttribute` with `ActivatedResourceName=WorldWeather.PluginIcon.png`, `DeactivatedResourceName=WorldWeather.PluginIconDisabled.png`; both streams decode to `100x100 Format32bppArgb`; label text `Time zone (e.g. Europe/Berlin or auto):`. |
+| Build | `dotnet msbuild WorldWeather.csproj /p:Configuration=Release`: 0 errors (only the known MSB3270 x86/x64 reference warnings), `WorldWeather.dll` 119.296 B. |
+| Package | `WorldWeather-1.3.5.0-MP139.mpe1`: DLL 119.296 B + manifest with Welcome/Install/Setup Complete sections and `InstallFiles`, 64.879 B, SHA-256 `4b3626ab…c1ce`; `verify_mpe1.py` OK; payload DLL identical to the build (SHA-256 `d72038d2…73f9c`). |
 
 ## 1.3.4.0 — configuration dialogue and time zone fallback
 

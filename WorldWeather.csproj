@@ -55,5 +55,13 @@
     <Compile Include="src\SetupForm.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\PluginIcon.png">
+      <LogicalName>WorldWeather.PluginIcon.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\PluginIconDisabled.png">
+      <LogicalName>WorldWeather.PluginIconDisabled.png</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

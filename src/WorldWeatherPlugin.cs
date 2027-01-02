@@ -12,6 +12,7 @@ namespace WorldWeather
   /// Phase 1: Open-Meteo provider, current conditions / 7-day forecast / 16-hour hourly forecast,
   /// publishing the #WorldWeather.* skin properties; window ID 7977 (skin files WorldWeather*.xml).
   /// </summary>
+  [PluginIcons("WorldWeather.PluginIcon.png", "WorldWeather.PluginIconDisabled.png")]
   public class WorldWeatherPlugin : GUIWindow, ISetupForm
   {
     private const int WindowId = 7977;
